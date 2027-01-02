@@ -1,1 +1,27 @@
-﻿- [ ] Erste Aufgabe hier eintragen
+# KI-Nachtschicht – Punjabi Lern-App
+
+## Feste Regeln für den Agenten (vor jeder Aufgabe lesen)
+- **Architektur beibehalten:** Keine Umstellung auf React, Vite, TypeScript oder externe npm-Pakete. Die App bleibt eine direkt deploybare Web-App für Vercel (`index.html`, optionale `.js`/`.css`-Dateien im Projektordner und `api/gemini.js`).
+- **Tabuzone (nicht kaputtmachen):** `api/gemini.js` sowie der Fetch-Umleitungs-Block direkt unter `<head>` in `index.html` dürfen in ihrer Funktion nicht verändert werden. Niemals einen `GEMINI_API_KEY` hart in Dateien schreiben.
+- **Ein Punkt pro Durchlauf:** Bearbeite immer genau die oberste offene Aufgabe (`- [ ]`), prüfe das Ergebnis und hake erst nach bestandenem Check mit `- [x]` ab.
+- **Verifikation:** Führe nach jeder Änderung `node --check api/gemini.js` sowie (sobald vorhanden) `node scripts/check-punjabi-app.mjs` aus und protokolliere das Ergebnis kurz.
+
+## Aufgabenliste
+
+- [ ] **Prüf-Skript anlegen (`scripts/check-punjabi-app.mjs`):** Erstelle ein leichtgewichtiges Node-Skript ohne externe Abhängigkeiten, das (1) `api/gemini.js` und alle ausgelagerten `.js`-Dateien mit Node auf Syntaxfehler prüft, (2) eingebettete `<script>`-Blöcke aus `index.html` per `new Function(...)` syntaktisch validiert, (3) sicherstellt, dass der `/api/gemini`-Fetch-Proxy-Block in `index.html` noch vorhanden ist und kein API-Key (`AIza...`) im Code steht, und (4) alle Lern-Datensätze (Minimalpaare, Satzkarten, Gurmukhi-Zeichen) auf Pflichtfelder und doppelte Einträge prüft. Führe das Skript direkt aus und behebe eventuelle Funde.
+
+- [ ] **Daten sauber auslagern (ohne Build-Schritt):** Lagere die statischen Lern-Daten (Minimalpaare, SRS-Satzkarten, Gurmukhi-Zeichen und Shadowing-Sätze) aus `index.html` in eine eigene Datei `data/punjabi-data.js` aus und binde sie sauber in `index.html` ein, ohne das Design oder bestehende Funktionen zu verändern. Prüfe mit `node scripts/check-punjabi-app.mjs`, dass alle Daten korrekt geladen werden.
+
+- [ ] **Persistenter Audio-Cache mit IndexedDB:** Erweitere den bisherigen In-Memory-Audio-Cache für Gemini-TTS-Audios um eine Speicherung in `IndexedDB` (Cache-Schlüssel aus Text, gewählter Stimme und Tempo, mit sauberem Fallback auf In-Memory, falls IndexedDB blockiert ist). Ergänze zusätzlich einen kleinen Button „Audio-Cache leeren“ in den Einstellungen bzw. der Kopfzeile, damit bereits generierte Aussprachen auch nach dem Neuladen der Seite sofort und ohne neue API-Anfragen starten.
+
+- [ ] **Minimalpaar-Training vertiefen (Töne & behauchte Laute):** Ergänze das Minimalpaar-Modul in `data/punjabi-data.js` um 12 bis 15 neue, sprachlich korrekte Punjabi-Minimalpaare (jeweils Gurmukhi, lateinische Lautschrift, deutsche Bedeutung und Kategorie wie „Tiefton vs. Hochton“ oder „behaucht vs. unbehaucht“, z. B. *kal/khal*, *kar/ghar*, *pul/phul*, *kora/ghora*). Baue im Minimalpaar-Quiz zusätzlich eine Option „Zufällige Stimme pro Runde“ (wechselt automatisch zwischen Kore, Puck und Aoede) ein, damit Laute stimmunabhängig trainiert werden.
+
+- [ ] **Gurmukhi-Schreibtrainer um Vokalzeichen (*Laga Matra*) erweitern:** Ergänze den bestehenden Gurmukhi-Schreibtrainer um einen zweiten umschaltbaren Tab für die 9 wichtigsten Vokalzeichen (*Kanna*, *Sihari*, *Bihari*, *Aunkar*, *Dulainkar*, *Lavan*, *Dulavan*, *Hora*, *Kanaura*) mit jeweils einer Beispielsilbe, kurzer Laut-Erklärung auf Deutsch, Nachzeichen-Canvas und Gemini-TTS-Vertonung.
+
+- [ ] **Neue SRS-Satzkarten-Kategorien & Transliteration-Fade:** Ergänze 3 praxisnahe Alltagskategorien (z. B. *Familie & Begrüßung*, *Essen & Restaurant*, *Unterwegs & Einkaufen*) mit je 10 bis 12 natürlichen Punjabi-Satzkarten (Gurmukhi, Lautschrift, Deutsch) inklusive Kategorie-Filter. Erweitere die ausblendbare Lautschrift um 3 Stufen (*Immer sichtbar*, *Erst als Tipp*, *Komplett aus*), die in `localStorage` gespeichert bleiben.
+
+- [ ] **Comprehensible Input: Mini-Dialoge mit 3-Stufen-Untertiteln:** Füge ein neues Modul „Alltagsdialoge“ mit 4 kurzen, realistischen Dialogen (je 6 bis 8 Zeilen, z. B. *Chai bestellen*, *Sich vorstellen*, *Auf dem Markt*, *Nach dem Weg fragen*) hinzu. Jede Zeile muss einzeln oder am Stück über Gemini-TTS abspielbar sein (inkl. 0,75x-Tempo-Schalter) und einen 3-Stufen-Untertitel-Umschalter bieten: Stufe 1 (Deutsch + Punjabi), Stufe 2 (nur Gurmukhi/Punjabi), Stufe 3 (nur Audio).
+
+- [ ] **Lernfortschritt, Daily Streak & JSON-Backup:** Speichere SRS-Bewertungen, gelernte Gurmukhi-Zeichen, Minimalpaar-Trefferquote und den täglichen Lern-Streak zuverlässig in `localStorage`. Ergänze im Menü eine kompakte Export-/Import-Funktion (JSON-Datei herunterladen und wieder einlesen, inkl. Prüfung gegen beschädigte Dateien), damit der Lernstand zwischen PC und Smartphone übertragen werden kann.
+
+- [ ] **KI-Rollenspiel (*Pushed Output*) ergänzen:** Erstelle ein kompaktes Modul „KI-Gespräch“ mit 3 vorgegebenen Alltagsszenarien (z. B. *Familienbesuch*, *Imbiss*, *Kennenlernen*), das über den bestehenden `/api/gemini`-Endpunkt kurze Dialog-Antworten auf Punjabi (Gurmukhi + optionale Lautschrift + deutsche Übersetzung + 1 knapper Korrektur-Tipp) erzeugt und per Klick direkt über die Gemini-TTS-Stimme vorliest. Begrenze die Chat-Historie pro Sitzung auf die letzten 8 Nachrichten, um API-Tokens zu sparen.
