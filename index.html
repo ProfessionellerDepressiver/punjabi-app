@@ -1,1553 +1,2415 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <script>
-  // Leitet alle Gemini-API-Aufrufe automatisch an die sichere Vercel-Funktion um
-  const _originalFetch = window.fetch;
-  window.fetch = async (input, init = {}) => {
-    const url = typeof input === 'string' ? input : (input?.url || '');
-    const match = url.match(/generativelanguage\.googleapis\.com\/v1(?:beta)?\/models\/([^:?/]+):generateContent/);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punjabi Level 0 → Malwai & Song-Texte</title>
+  <script>
+    // Leitet alle Gemini-API-Aufrufe automatisch an die sichere Vercel-Funktion um
+    const _originalFetch = window.fetch;
+    window.fetch = async (input, init = {}) => {
+      const url = typeof input === 'string' ? input : (input?.url || '');
+      const match = url.match(/generativelanguage\.googleapis\.com\/v1(?:beta)?\/models\/([^:?/]+):generateContent/);
 
-    if (match) {
-      const payload = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
-      return _originalFetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: match[1],
-          payload
-        }),
-        signal: init.signal
-      });
+      if (match) {
+        const payload = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
+        return _originalFetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: match[1],
+            payload
+          }),
+          signal: init.signal
+        });
+      }
+
+      return _originalFetch(input, init);
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121927;
+      --card: #161f30;
+      --card-2: #1c273d;
+      --border: #27344f;
+      --text: #f3f6fc;
+      --muted: #9aa8c2;
+      --accent: #f59e0b;
+      --accent-2: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --purple: #a78bfa;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
-    return _originalFetch(input, init);
-  };
-</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Punjabi Lernen – Authentische KI-Aussprache & Gurmukhi</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Gurmukhi -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        gurmukhi: ['"Noto Sans Gurmukhi"', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FFFBF2',
-                        saffron: {
-                            50: '#FFFBEB',
-                            100: '#FEF3C7',
-                            500: '#F59E0B',
-                            600: '#D97706',
-                            700: '#B45309',
-                        },
-                        indigoDeep: {
-                            800: '#312E81',
-                            900: '#1E1B4B',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #FFFBF2;
-            color: #1E1B4B;
-        }
-        .font-gurmukhi {
-            font-family: 'Noto Sans Gurmukhi', sans-serif;
-            line-height: 1.5;
-        }
-        /* Dezente Lade-Animation für KI-Audio */
-        @keyframes soundwave {
-            0%, 100% { transform: scaleY(0.4); }
-            50% { transform: scaleY(1.2); }
-        }
-        .animate-wave-1 { animation: soundwave 0.8s infinite ease-in-out; }
-        .animate-wave-2 { animation: soundwave 0.8s infinite ease-in-out 0.15s; }
-        .animate-wave-3 { animation: soundwave 0.8s infinite ease-in-out 0.3s; }
-        /* Canvas Touch-Optimierung */
-        #tracing-canvas {
-            touch-action: none;
-            cursor: crosshair;
-        }
-    </style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Gurmukhi', sans-serif;
+      background: radial-gradient(circle at top right, #182238 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 56px;
+    }
+
+    .gurmukhi {
+      font-family: 'Noto Sans Gurmukhi', 'Nirmala UI', 'Raavi', system-ui, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #0b0f17;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-select, .btn, .chip {
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover, .pill-select:hover, .chip:hover {
+      border-color: var(--accent);
+      background: var(--card-2);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #0b0f17;
+      border: none;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .btn-blue {
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main Nav */
+    nav.main-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.main-nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--card);
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--accent-2);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-soft {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 13.5px; }
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 14px; }
+    .mt-3 { margin-top: 20px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .subtab {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--accent);
+      color: #0b0f17;
+      border-color: var(--accent);
+    }
+
+    /* Badges & Progress */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge-amber { background: var(--accent-soft); border-color: rgba(245, 158, 11, 0.4); color: var(--accent-2); }
+    .badge-green { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-blue { background: var(--blue-soft); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .badge-red { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.3s ease;
+    }
+
+    /* Daily plan items */
+    .plan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .plan-item.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    /* Gurmukhi Stage & Canvas */
+    .char-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .char-tile {
+      min-width: 62px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .char-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .char-tile.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .char-tile.learned {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .char-glyph { font-size: 30px; line-height: 1.2; display: block; }
+    .char-latin { font-size: 12px; color: var(--muted); }
+
+    .big-glyph-box {
+      font-size: 72px;
+      line-height: 1.1;
+      text-align: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 220px;
+      border-radius: 14px;
+      background: #0b101b;
+      border: 2px dashed var(--border);
+      overflow: hidden;
+      touch-action: none;
+      margin: 0 auto;
+    }
+    .canvas-watermark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 145px;
+      color: rgba(245, 158, 11, 0.12);
+      pointer-events: none;
+      user-select: none;
+    }
+    canvas#traceCanvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Word X-ray pills */
+    .xray-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .word-pill {
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .word-pill:hover, .word-pill.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .word-pill .w-pa { display: block; font-size: 22px; font-weight: 600; }
+    .word-pill .w-lat { display: block; font-size: 12px; color: var(--muted); }
+
+    .xray-box {
+      background: #0d1424;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 10px;
+    }
+
+    /* Inputs & Textareas */
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #0c1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+
+    /* Toast & Modal */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 90;
+      max-width: 360px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: #1b263b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 8, 14, 0.75);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .puzzle-zone {
+      min-height: 62px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0c1220;
+      border: 2px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .dialogue-line {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .dialogue-line.speaker-b {
+      border-left: 3px solid var(--blue);
+    }
+    .dialogue-line.speaker-a {
+      border-left: 3px solid var(--accent);
+    }
+    .speaking {
+      outline: 2px solid var(--accent);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-saffron-100 selection:text-indigoDeep-900">
-
-    <!-- Toast / Benachrichtigungs-Container (kein alert()) -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-    <!-- Header & Kompakte KI-Audio-Leiste -->
-    <header class="bg-indigoDeep-900 text-white shadow-md sticky top-0 z-40">
-        <div class="max-w-5xl mx-auto px-4 py-3">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                <!-- App-Titel -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron-500 to-saffron-600 flex items-center justify-center shadow-inner font-gurmukhi text-2xl font-bold text-white">
-                            ਪੰ
-                        </div>
-                        <div>
-                            <h1 class="text-lg font-bold tracking-tight leading-tight">Punjabi Lernen</h1>
-                            <p class="text-xs text-saffron-100/80">Indisches Punjabi (Gurmukhi) · Gemini KI-Stimme</p>
-                        </div>
-                    </div>
-                    <!-- Schnelltest Toggle (Mobile) -->
-                    <button id="toggle-test-mobile" class="md:hidden text-xs bg-indigoDeep-800 hover:bg-indigo-700 border border-indigo-600/50 px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
-                        <span>🔊</span> Test
-                    </button>
-                </div>
-
-                <!-- Kompakte Audio-Steuerungsleiste -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-indigoDeep-800/80 p-2 rounded-xl border border-indigo-700/50">
-                    <!-- Stimmen-Auswahl -->
-                    <div class="flex items-center gap-1.5">
-                        <label for="voice-select" class="text-xs text-indigo-200 font-medium pl-1">Stimme:</label>
-                        <select id="voice-select" class="bg-indigoDeep-900 text-white text-xs sm:text-sm rounded-lg px-2.5 py-1.5 border border-indigo-600 focus:outline-none focus:ring-2 focus:ring-saffron-500">
-                            <option value="Kore">Kore (Weiblich · Klar)</option>
-                            <option value="Puck">Puck (Männlich · Lebendig)</option>
-                            <option value="Aoede">Aoede (Weiblich · Sanft)</option>
-                        </select>
-                    </div>
-
-                    <!-- Tempo-Umschalter (0.75x / 1.0x) -->
-                    <div class="flex items-center bg-indigoDeep-900 rounded-lg p-0.5 border border-indigo-600" role="group" aria-label="Sprechgeschwindigkeit">
-                        <button id="speed-slow" class="speed-btn px-2.5 py-1 text-xs font-semibold rounded-md transition text-indigo-200 hover:text-white" data-speed="0.75">
-                            0,75x
-                        </button>
-                        <button id="speed-normal" class="speed-btn px-2.5 py-1 text-xs font-semibold rounded-md transition bg-saffron-500 text-indigoDeep-900 shadow-sm" data-speed="1.0">
-                            1,0x
-                        </button>
-                    </div>
-
-                    <!-- Schnelltest-Drawer Button (Desktop) -->
-                    <button id="toggle-test-desktop" class="hidden md:flex items-center gap-1.5 text-xs font-medium bg-indigo-700/70 hover:bg-indigo-600 px-3 py-1.5 rounded-lg border border-indigo-500/50 transition">
-                        <span>🎙️</span> Aussprache-Test
-                    </button>
-
-                    <!-- Cache-Status Anzeige -->
-                    <span id="cache-badge" class="hidden sm:inline-flex items-center text-[11px] text-indigo-200/80 px-1.5" title="Zwischengespeicherte KI-Audios für sofortige Wiedergabe">
-                        ⚡ 0 gecacht
-                    </span>
-                </div>
-            </div>
-
-            <!-- Ausklappbares Audio-Diagnose- / Schnelltest-Feld -->
-            <div id="audio-test-panel" class="hidden mt-3 pt-3 border-t border-indigo-700/60">
-                <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                    <div class="flex-1 relative">
-                        <input id="test-input" type="text" value="ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?" placeholder="Punjabi (Gurmukhi oder Lautschrift) eingeben..." class="w-full bg-indigoDeep-800 text-white placeholder-indigo-300/60 font-gurmukhi text-base rounded-xl px-3.5 py-2 border border-indigo-600 focus:outline-none focus:ring-2 focus:ring-saffron-500">
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="test-play-btn" class="flex-1 sm:flex-none bg-saffron-500 hover:bg-saffron-600 text-indigoDeep-900 font-semibold text-sm px-4 py-2 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
-                            <span>🔊</span> KI vorsprechen
-                        </button>
-                        <label class="flex items-center gap-1.5 text-xs text-indigo-200 cursor-pointer select-none bg-indigoDeep-800 px-2.5 py-2 rounded-xl border border-indigo-700" title="Nur falls die KI-API nicht erreichbar ist">
-                            <input id="fallback-toggle" type="checkbox" class="rounded accent-saffron-500">
-                            <span>Notfall-Fallback</span>
-                        </label>
-                    </div>
-                </div>
-                <p class="text-[11px] text-indigo-200/80 mt-1.5">
-                    Tipp: Nutze Gurmukhi-Schrift (z. B. <button class="underline hover:text-saffron-400 quick-sample" data-text="ਘੋੜਾ">ਘੋੜਾ</button>, <button class="underline hover:text-saffron-400 quick-sample" data-text="ਧੰਨਵਾਦ">ਧੰਨਵਾਦ</button>, <button class="underline hover:text-saffron-400 quick-sample" data-text="ਮੈਨੂੰ ਪੰਜਾਬੀ ਸਿੱਖਣਾ ਪਸੰਦ ਹੈ।">ਮੈਨੂੰ ਪੰਜਾਬੀ ਸਿੱਖਣਾ ਪਸੰਦ ਹੈ।</button>) für die präziseste Ton- und Konsonantenaussprache.
-                </p>
-            </div>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo gurmukhi">ਪੰ</div>
+        <div>
+          <div class="brand-title">Punjabi Level 0 → Malwai</div>
+          <div class="brand-sub">Gurmukhi • Alltag • Sidhu-Moose-Wala-Wortschatz</div>
         </div>
-    </header>
-
-    <!-- Modul-Navigation (4 Tabs) -->
-    <nav class="bg-white border-b border-amber-200/80 shadow-sm">
-        <div class="max-w-5xl mx-auto px-2 sm:px-4">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 py-2" role="tablist">
-                <button class="tab-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-saffron-100 text-indigoDeep-900 border border-saffron-500/40" data-tab="minimal-pairs">
-                    <span>🎧</span> <span>Minimalpaare</span>
-                </button>
-                <button class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-amber-50 border border-transparent" data-tab="flashcards">
-                    <span>🃏</span> <span>Satzkarten (SRS)</span>
-                </button>
-                <button class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-amber-50 border border-transparent" data-tab="tracing">
-                    <span>✍️</span> <span>Gurmukhi-Trainer</span>
-                </button>
-                <button class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-amber-50 border border-transparent" data-tab="shadowing">
-                    <span>🎙️</span> <span>Shadowing</span>
-                </button>
-            </div>
-        </div>
+      </div>
+      <div class="header-controls">
+        <span id="streakBadge" class="badge badge-amber">🔥 1 Tag</span>
+        <select id="voiceSelect" class="pill-select" title="Gemini KI-Stimme">
+          <option value="Kore">Stimme: Kore</option>
+          <option value="Puck">Stimme: Puck</option>
+          <option value="Aoede">Stimme: Aoede</option>
+        </select>
+        <button id="speedBtn" class="btn btn-sm" title="Wiedergabetempo umschalten">Tempo: 1,0x</button>
+        <button id="quickTtsBtn" class="btn btn-sm btn-blue">🔊 Schnelltest</button>
+      </div>
+    </div>
+    <nav class="main-nav" id="mainNav">
+      <button class="nav-btn active" data-view="dashboard">🏠 Heute dran</button>
+      <button class="nav-btn" data-view="gurmukhi">✍️ Gurmukhi (7 Stufen)</button>
+      <button class="nav-btn" data-view="sentences">🧩 Sätze &amp; Puzzle</button>
+      <button class="nav-btn" data-view="malwai">🎤 Malwai &amp; Song-Decoder</button>
+      <button class="nav-btn" data-view="listening">🎧 Hören &amp; Dialoge</button>
+      <button class="nav-btn" data-view="radar">🎯 Radar &amp; Backup</button>
     </nav>
+  </header>
 
-    <!-- Hauptinhalt -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
-
-        <!-- ===================================================================== -->
-        <!-- MODUL 1: MINIMALPAAR-TRAINING (Töne & behauchte Laute)                -->
-        <!-- ===================================================================== -->
-        <section id="tab-minimal-pairs" class="tab-panel space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm">
-                <div>
-                    <h2 class="text-xl font-bold text-indigoDeep-900">Minimalpaar-Training: Töne & Behauchung</h2>
-                    <p class="text-sm text-slate-600 mt-1">Trainiere den feinen Unterschied zwischen unbehauchten, behauchten und tief-tonigen Lauten mit verschiedenen KI-Stimmen.</p>
-                </div>
-                <!-- Modus-Umschalter: Vergleichen vs. Hör-Quiz -->
-                <div class="inline-flex bg-amber-50 p-1 rounded-xl border border-amber-200 self-start sm:self-center">
-                    <button id="mp-mode-compare" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigoDeep-900 text-white shadow-sm transition">
-                        Hören & Vergleichen
-                    </button>
-                    <button id="mp-mode-quiz" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-indigoDeep-900 transition">
-                        Hör-Quiz
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ansicht A: Hören & Vergleichen -->
-            <div id="mp-compare-view" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Wird per JS befüllt -->
-            </div>
-
-            <!-- Ansicht B: Interaktives Hör-Quiz -->
-            <div id="mp-quiz-view" class="hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl border border-amber-200 shadow-sm space-y-6">
-                <div class="flex items-center justify-between border-b border-amber-100 pb-4">
-                    <div>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-saffron-700 bg-saffron-100 px-2.5 py-1 rounded-full">Hör-Quiz</span>
-                        <h3 class="text-lg font-bold mt-1">Welches Wort hörst du?</h3>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-xs text-slate-500">Punktestand</div>
-                        <div class="text-lg font-bold text-indigoDeep-900"><span id="quiz-score">0</span> / <span id="quiz-total">0</span></div>
-                    </div>
-                </div>
-
-                <!-- Audio-Abspielbereich -->
-                <div class="flex flex-col items-center justify-center py-4 bg-cream rounded-2xl border border-amber-200/70 space-y-3">
-                    <button id="quiz-play-btn" class="bg-saffron-500 hover:bg-saffron-600 text-indigoDeep-900 font-bold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-3 text-base">
-                        <span class="text-xl">🔊</span> <span>Wort abspielen</span>
-                    </button>
-                    <div class="flex items-center gap-3 text-xs text-slate-600">
-                        <button id="quiz-play-slow" class="underline hover:text-indigoDeep-900">Langsam (0,75x) hören</button>
-                        <span>·</span>
-                        <button id="quiz-switch-voice" class="underline hover:text-indigoDeep-900">Mit anderer Stimme hören</button>
-                    </div>
-                </div>
-
-                <!-- Antwort-Optionen -->
-                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- 2 Buttons per JS -->
-                </div>
-
-                <!-- Feedback-Box -->
-                <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-medium"></div>
-
-                <div class="flex justify-end">
-                    <button id="quiz-next-btn" class="hidden bg-indigoDeep-900 hover:bg-indigoDeep-800 text-white font-semibold px-5 py-2.5 rounded-xl transition">
-                        Nächstes Paar →
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- MODUL 2: SATZ-LERNKARTEN (SRS & Active Recall + Transliteration-Fade) -->
-        <!-- ===================================================================== -->
-        <section id="tab-flashcards" class="tab-panel hidden space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm">
-                <div>
-                    <h2 class="text-xl font-bold text-indigoDeep-900">Satz-Lernkarten (SRS & Active Recall)</h2>
-                    <p class="text-sm text-slate-600 mt-1">Höre den Satz, rufe die Bedeutung aktiv ab und blende die lateinische Lautschrift schrittweise aus.</p>
-                </div>
-                <!-- Lautschrift-Fade Steuerung -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200">
-                    <span class="text-xs font-semibold text-indigoDeep-900">Lautschrift-Stufe:</span>
-                    <div class="inline-flex bg-white rounded-lg p-0.5 border border-amber-200">
-                        <button class="fade-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-indigoDeep-900 text-white transition" data-fade="full">Voll</button>
-                        <button class="fade-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-indigoDeep-900 transition" data-fade="dim">Gedimmt</button>
-                        <button class="fade-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-indigoDeep-900 transition" data-fade="off">Aus</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Fortschrittsbalken -->
-            <div class="max-w-2xl mx-auto flex items-center justify-between text-xs text-slate-600 px-1">
-                <span>Karte <strong id="fc-index">1</strong> von <strong id="fc-total">10</strong></span>
-                <span id="fc-mastery-stats" class="font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">0 gemeistert</span>
-            </div>
-
-            <!-- Lernkarte -->
-            <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-amber-200 shadow-md overflow-hidden">
-                <div class="bg-amber-50/70 px-6 py-3 border-b border-amber-100 flex items-center justify-between">
-                    <span id="fc-category" class="text-xs font-bold uppercase tracking-wider text-saffron-700">Begrüßung</span>
-                    <span id="fc-srs-badge" class="text-xs font-medium text-slate-500">Neu</span>
-                </div>
-
-                <div class="p-6 sm:p-8 text-center space-y-5">
-                    <!-- Gurmukhi Satz -->
-                    <div id="fc-gurmukhi" class="font-gurmukhi text-3xl sm:text-4xl font-bold text-indigoDeep-900 leading-relaxed">
-                        ਸਤ ਸ੍ਰੀ ਅਕਾਲ!
-                    </div>
-
-                    <!-- Ausblendbare Lautschrift -->
-                    <div id="fc-translit" class="text-base sm:text-lg text-slate-600 font-medium transition-opacity duration-300">
-                        Sat Srī Akāl!
-                    </div>
-
-                    <!-- Kartenbezogene Audio-Buttons (0.75x & 1.0x) -->
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button id="fc-play-normal" class="bg-saffron-500 hover:bg-saffron-600 text-indigoDeep-900 font-semibold px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 text-sm">
-                            <span>🔊</span> Anhören (1,0x)
-                        </button>
-                        <button id="fc-play-slow" class="bg-amber-100 hover:bg-amber-200 text-indigoDeep-900 font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-sm">
-                            <span>🐢</span> 0,75x
-                        </button>
-                    </div>
-
-                    <!-- Rückseite (Lösung) -->
-                    <div id="fc-answer-area" class="hidden pt-6 mt-6 border-t border-amber-100 space-y-3">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Deutsche Bedeutung</div>
-                        <div id="fc-german" class="text-xl sm:text-2xl font-bold text-indigoDeep-900">
-                            Hallo / Guten Tag!
-                        </div>
-                        <p id="fc-note" class="text-sm text-slate-600 bg-cream p-3 rounded-xl border border-amber-100 inline-block max-w-lg">
-                            Wörtlich: „Wahrheit ist der unsterbliche Gott“ – der klassische, respektvolle Punjabi-Gruß.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Aktionsleiste unten -->
-                <div class="bg-slate-50 px-6 py-4 border-t border-amber-100">
-                    <!-- Button zum Aufdecken -->
-                    <div id="fc-reveal-wrap" class="flex justify-center">
-                        <button id="fc-reveal-btn" class="w-full sm:w-auto bg-indigoDeep-900 hover:bg-indigoDeep-800 text-white font-semibold px-8 py-3 rounded-xl shadow-sm transition">
-                            Lösung anzeigen (Active Recall)
-                        </button>
-                    </div>
-
-                    <!-- SRS Bewertungsbuttons -->
-                    <div id="fc-rating-wrap" class="hidden space-y-2">
-                        <p class="text-center text-xs text-slate-500">Wie gut konntest du den Satz abrufen?</p>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <button class="srs-rate-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-100 hover:bg-rose-200 text-rose-800 transition" data-rating="again">
-                                Nochmal
-                            </button>
-                            <button class="srs-rate-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 transition" data-rating="hard">
-                                Schwer
-                            </button>
-                            <button class="srs-rate-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition" data-rating="good">
-                                Gut
-                            </button>
-                            <button class="srs-rate-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-sky-100 hover:bg-sky-200 text-sky-800 transition" data-rating="easy">
-                                Einfach
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- MODUL 3: GURMUKHI-SCHREIBTRAINER (Finger Tracing)                     -->
-        <!-- ===================================================================== -->
-        <section id="tab-tracing" class="tab-panel hidden space-y-6">
-            <div class="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm">
-                <h2 class="text-xl font-bold text-indigoDeep-900">Gurmukhi-Schreibtrainer (Painti Akhar)</h2>
-                <p class="text-sm text-slate-600 mt-1">Wähle ein Zeichen, höre den Laut über die KI-Stimme und zeichne die Form direkt mit dem Finger oder der Maus nach.</p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Zeichen-Auswahl -->
-                <div class="lg:col-span-5 bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Grundbuchstaben auswählen</div>
-                    <div id="gurmukhi-grid" class="grid grid-cols-5 gap-2">
-                        <!-- 15 Zeichen per JS -->
-                    </div>
-                </div>
-
-                <!-- Interaktives Zeichenfeld & Info -->
-                <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-amber-200 shadow-sm space-y-4">
-                    <!-- Zeichen-Details & Audio -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-amber-100">
-                        <div class="flex items-center gap-3">
-                            <div id="trace-char-badge" class="w-12 h-12 rounded-xl bg-saffron-100 text-indigoDeep-900 font-gurmukhi text-3xl font-bold flex items-center justify-center border border-saffron-500/30">
-                                ੳ
-                            </div>
-                            <div>
-                                <div id="trace-char-name" class="font-bold text-indigoDeep-900 text-base">Ura (ੳ)</div>
-                                <div id="trace-char-sound" class="text-xs text-slate-600">Vokalträger für u / o</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button id="trace-play-char" class="bg-saffron-500 hover:bg-saffron-600 text-indigoDeep-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                                <span>🔊</span> Laut hören
-                            </button>
-                            <button id="trace-play-example" class="bg-amber-100 hover:bg-amber-200 text-indigoDeep-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                                <span>💬</span> Beispiel
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Beispielwort -->
-                    <div class="flex items-center justify-between bg-cream px-4 py-2.5 rounded-xl border border-amber-100 text-sm">
-                        <span class="text-slate-500">Beispielwort:</span>
-                        <span id="trace-example-text" class="font-semibold text-indigoDeep-900">
-                            <span class="font-gurmukhi text-lg mr-1.5">ਊਠ</span> (ūṭh – Kamel)
-                        </span>
-                    </div>
-
-                    <!-- Responsive HTML5 Canvas -->
-                    <div class="relative w-full aspect-square max-w-[380px] mx-auto bg-cream rounded-2xl border-2 border-dashed border-amber-300 overflow-hidden shadow-inner">
-                        <canvas id="tracing-canvas" class="w-full h-full block"></canvas>
-                    </div>
-
-                    <!-- Canvas-Steuerung -->
-                    <div class="flex items-center justify-between max-w-[380px] mx-auto pt-1">
-                        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-                            <input id="trace-guide-toggle" type="checkbox" checked class="rounded accent-indigoDeep-900">
-                            <span>Vorlage anzeigen</span>
-                        </label>
-                        <button id="trace-clear-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition flex items-center gap-1.5">
-                            <span>🗑️</span> Feld löschen
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- MODUL 4: SHADOWING & EIGENAUFNAHME                                    -->
-        <!-- ===================================================================== -->
-        <section id="tab-shadowing" class="tab-panel hidden space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm">
-                <div>
-                    <h2 class="text-xl font-bold text-indigoDeep-900">Shadowing & Eigenaufnahme</h2>
-                    <p class="text-sm text-slate-600 mt-1">Höre natürliche Dialoge Zeile für Zeile, sprich synchron nach und vergleiche deine eigene Aufnahme direkt mit der KI-Stimme.</p>
-                </div>
-                <!-- 3-Stufen-Untertitel -->
-                <div class="flex flex-col gap-1 bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200">
-                    <span class="text-xs font-semibold text-indigoDeep-900">Untertitel-Stufe:</span>
-                    <div class="inline-flex bg-white rounded-lg p-0.5 border border-amber-200">
-                        <button class="sub-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-indigoDeep-900 text-white transition" data-sub="de">1. Deutsch</button>
-                        <button class="sub-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-indigoDeep-900 transition" data-sub="pa">2. Punjabi</button>
-                        <button class="sub-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-indigoDeep-900 transition" data-sub="none">3. Ohne</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dialog-Auswahl -->
-            <div class="flex flex-wrap gap-2">
-                <button class="dialogue-select-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigoDeep-900 text-white shadow-sm transition" data-dialogue="0">
-                    🛒 Auf dem Markt
-                </button>
-                <button class="dialogue-select-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-amber-200 hover:bg-amber-50 transition" data-dialogue="1">
-                    ☕ Bei Freunden zu Gast
-                </button>
-            </div>
-
-            <!-- Dialog-Zeilen -->
-            <div id="dialogue-lines" class="space-y-4">
-                <!-- Wird per JS gerendert -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-amber-200/70 py-4 mt-8">
-        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>Punjabi Lern-App · Gurmukhi & KI-Aussprache (Gemini TTS)</span>
-            <span>Tipp: Nutze 0,75x Tempo für optimales Shadowing-Training.</span>
+  <main>
+    <!-- 1. DASHBOARD / HEUTE DRAN -->
+    <section id="view-dashboard" class="view active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>📅 Dein 10-Minuten-Tagesplan</span>
+            <span class="badge badge-green" id="planProgressBadge">0 / 3 erledigt</span>
+          </div>
+          <p class="muted">Perfekt für Level 0: Jeden Tag ein kleiner Schritt auf beiden Pfaden – ohne Überforderung.</p>
+          <div id="dailyPlanList"></div>
         </div>
-    </footer>
 
-    <!-- ========================================================================= -->
-    <!-- JAVASCRIPT: GEMINI TTS ENGINE, CACHE, AUDIO-KONVERTIERUNG & LERNMODULE    -->
-    <!-- ========================================================================= -->
-    <script>
-        // =========================================================================
-        // 1. KONFIGURATION & GLOBALER ZUSTAND
-        // =========================================================================
-        const apiKey = ""; // Wird zur Laufzeit automatisch bereitgestellt
-        const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+        <div class="card">
+          <div class="card-title"><span>🚀 Dual-Track-Fortschritt</span></div>
+          <div class="mt-2">
+            <div class="between">
+              <strong>Pfad A: Sofort sprechen &amp; Malwai</strong>
+              <span class="muted" id="trackAText">0 %</span>
+            </div>
+            <div class="progress-bar mt-1"><div class="progress-fill" id="trackABar" style="width:0%"></div></div>
+          </div>
+          <div class="mt-2">
+            <div class="between">
+              <strong>Pfad B: Gurmukhi lesen &amp; schreiben</strong>
+              <span class="muted" id="trackBText">0 / 47 Zeichen</span>
+            </div>
+            <div class="progress-bar mt-1"><div class="progress-fill" id="trackBBar" style="width:0%"></div></div>
+          </div>
+          <div class="card-soft mt-2">
+            <div class="between">
+              <div>
+                <strong>🎯 Ziel: Theth Malwai &amp; Song-Texte</strong>
+                <div class="muted">Nach Stufe 6 kannst du <em>„ਦਿਲ ਦਾ ਨੀ ਮਾੜਾ“</em> (Dil da ni maada) komplett selbst lesen!</div>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="speakPunjabi('ਦਿਲ ਦਾ ਨੀ ਮਾੜਾ')">🔊 Anhören</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        const state = {
-            voice: "Kore",          // Kore, Puck, Aoede
-            playbackRate: 1.0,      // 0.75 oder 1.0
-            useFallback: false,     // Optionaler Browser-Fallback bei API-Fehler
-            audioCache: new Map(),  // Key: `${voice}::${text}` -> Value: ObjectURL (WAV)
-            currentAudio: null,     // Aktuell spielendes HTMLAudioElement
-            activeTab: "minimal-pairs",
-            // Minimalpaare
-            mpMode: "compare",
-            quizScore: 0,
-            quizTotal: 0,
-            quizCurrentPair: null,
-            quizTargetIdx: 0,       // 0 oder 1
-            quizAnswered: false,
-            // Satzkarten (SRS)
-            fcIndex: 0,
-            fcFade: "full",         // full, dim, off
-            fcRevealed: false,
-            srsProgress: {},        // Aus localStorage geladen
-            // Gurmukhi Tracing
-            traceIndex: 0,
-            showGuide: true,
-            strokes: [],            // Gespeicherte Striche für sauberes Redraw bei Resize
-            // Shadowing
-            dialogueIdx: 0,
-            subtitleMode: "de",     // de, pa, none
-            recordings: {},         // Key: `${dialogueIdx}-${lineIdx}` -> ObjectURL
-            mediaRecorder: null,
-            recordingKey: null,
-            recordingChunks: []
+      <div class="card mt-3">
+        <div class="card-title"><span>⚙️ Dein Level-0-Profil (wird automatisch gespeichert)</span></div>
+        <div class="grid-3 mt-2">
+          <div class="card-soft">
+            <div class="muted">Sprecher-Geschlecht (Verb-Endung)</div>
+            <div class="row mt-1">
+              <button id="genderMaleBtn" class="btn btn-sm" onclick="setGender('male')">Männlich (-da)</button>
+              <button id="genderFemaleBtn" class="btn btn-sm" onclick="setGender('female')">Weiblich (-di)</button>
+            </div>
+            <div class="muted mt-1" style="font-size:12px">Passt Beispielsätze automatisch an (z. B. <em>sikhda</em> vs. <em>sikhdi</em>).</div>
+          </div>
+          <div class="card-soft">
+            <div class="muted">Lautschrift-Hilfe (Transliteration)</div>
+            <div class="row mt-1">
+              <button id="trAlwaysBtn" class="btn btn-sm" onclick="setTranslitMode('always')">Immer an</button>
+              <button id="trHintBtn" class="btn btn-sm" onclick="setTranslitMode('hint')">Erst als Tipp</button>
+              <button id="trAdaptiveBtn" class="btn btn-sm" onclick="setTranslitMode('adaptive')">Adaptiv</button>
+            </div>
+            <div class="muted mt-1" style="font-size:12px"><em>Adaptiv</em> blendet Lautschrift bei Wörtern aus, deren Zeichen du schon kannst.</div>
+          </div>
+          <div class="card-soft">
+            <div class="muted">Persistenter Audio-Cache (IndexedDB)</div>
+            <div class="between mt-1">
+              <span class="badge badge-blue" id="cacheCountBadge">0 Audios gespeichert</span>
+              <button class="btn btn-sm btn-danger" onclick="clearAudioCache()">🗑️ Leeren</button>
+            </div>
+            <div class="muted mt-1" style="font-size:12px">Spart API-Anfragen: Gehörte Wörter starten sofort offline!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GURMUKHI 7-STUFEN-BAUKASTEN & VOKAL-LABOR -->
+    <section id="view-gurmukhi" class="view">
+      <div class="subtabs">
+        <button class="subtab active" data-gsub="course">📚 7-Stufen-Kurs</button>
+        <button class="subtab" data-gsub="vowels">🧪 Vokal-Labor (Muharni-Mixer)</button>
+        <button class="subtab" data-gsub="quiz">⚡ Stufen-Quiz</button>
+      </div>
+
+      <div id="gsub-course">
+        <div class="row" id="stageSelector"></div>
+        <div class="grid-2 mt-2">
+          <div class="card">
+            <div class="between">
+              <div>
+                <h3 class="card-title" id="stageTitle">Stufe 1</h3>
+                <div class="muted" id="stageSubtitle"></div>
+              </div>
+              <button id="stageCompleteBtn" class="btn btn-sm btn-green" onclick="toggleStageComplete()">✓ Stufe abhaken</button>
+            </div>
+            <div class="card-soft mt-2 muted" id="stageGroupInfo"></div>
+            <div class="char-grid" id="stageCharGrid"></div>
+            <div class="mt-2">
+              <strong>Sofort lesbare Wörter dieser Stufe:</strong>
+              <div class="row mt-1" id="stageWords"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="between">
+              <strong id="activeCharName">Kakka (k)</strong>
+              <div class="row">
+                <span id="activeCharBadges"></span>
+                <button class="btn btn-sm btn-primary" id="playCharBtn">🔊 Anhören</button>
+                <button class="btn btn-sm" id="markCharBtn">✓ Gelernt</button>
+              </div>
+            </div>
+            <div class="grid-2 mt-2" style="align-items:center">
+              <div class="big-glyph-box gurmukhi" id="bigGlyph">ਕ</div>
+              <div>
+                <div class="card-soft">
+                  <strong>👄 Mundstellung:</strong>
+                  <div class="muted mt-1" id="charMouth"></div>
+                </div>
+                <div class="card-soft mt-1">
+                  <strong>💡 Eselsbrücke:</strong>
+                  <div class="muted mt-1" id="charMnemonic"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="between">
+                <strong>✍️ Nachzeichnen (Finger oder Maus)</strong>
+                <div class="row">
+                  <button class="btn btn-sm" onclick="toggleWatermark()">👁️ Vorlage</button>
+                  <button class="btn btn-sm" onclick="clearCanvas()">🧹 Neu</button>
+                </div>
+              </div>
+              <div class="canvas-wrap mt-1">
+                <div class="canvas-watermark gurmukhi" id="canvasWatermark">ਕ</div>
+                <canvas id="traceCanvas" width="340" height="220"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gsub-vowels" style="display:none">
+        <div class="card">
+          <div class="card-title"><span>🧪 Interaktives Vokal-Labor (Laga Matra / Muharni-Mixer)</span></div>
+          <p class="muted">Wähle einen Konsonanten und klicke auf die 10 Vokalzeichen – sie docken wie Lego-Steine an und werden direkt vorgesprochen.</p>
+          <div class="row mt-2" id="muharniConsonants"></div>
+          <div class="grid-2 mt-2">
+            <div class="card-soft" style="text-align:center">
+              <div class="muted">Aktuelle Silbe</div>
+              <div class="gurmukhi" id="muharniSyllable" style="font-size:84px;color:var(--accent-2);line-height:1.2">ਕਾ</div>
+              <div style="font-size:20px;font-weight:700" id="muharniLatin">kaa</div>
+              <div class="muted mt-1" id="muharniRule"></div>
+              <button class="btn btn-primary mt-2" onclick="playMuharni()">🔊 Silbe anhören</button>
+            </div>
+            <div class="grid-2" id="matraButtons" style="gap:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gsub-quiz" style="display:none">
+        <div class="card" style="max-width:680px;margin:0 auto">
+          <div class="between">
+            <h3 class="card-title">⚡ Gurmukhi-Blitzquiz</h3>
+            <span class="badge badge-blue" id="gQuizScore">Punkte: 0 / 0</span>
+          </div>
+          <p class="muted">Trainiert die Zeichen deiner aktuellen Stufe. Fehler landen automatisch im Verwechslungs-Radar!</p>
+          <div class="big-glyph-box gurmukhi mt-2" id="gQuizGlyph">ਕ</div>
+          <div style="text-align:center" class="mt-2">
+            <button class="btn btn-sm btn-blue" onclick="playGQuizSound()">🔊 Laut anhören</button>
+          </div>
+          <div class="grid-2 mt-2" id="gQuizOptions"></div>
+          <div id="gQuizFeedback" class="mt-2 muted" style="min-height:24px;text-align:center;font-weight:600"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SAETZE, ROENTGENBLICK & SOV-PUZZLE -->
+    <section id="view-sentences" class="view">
+      <div class="subtabs">
+        <button class="subtab active" data-ssub="srs">🃏 SRS-Satzkarten &amp; Röntgenblick</button>
+        <button class="subtab" data-ssub="puzzle">🧩 Satz-Puzzle (SOV-Bauplan)</button>
+        <button class="subtab" data-ssub="custom">⭐ Mein eigenes Deck (<span id="customCountSpan">0</span>)</button>
+      </div>
+
+      <div id="ssub-srs">
+        <div class="between">
+          <div class="row" id="sentenceCatFilters"></div>
+          <span class="badge badge-amber" id="srsCounterBadge">Karte 1 / 20</span>
+        </div>
+
+        <div class="card mt-2">
+          <div class="between">
+            <span class="badge badge-blue" id="srsCardCat">Kategorie</span>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="playCurrentSentence()">🔊 Satz anhören</button>
+              <button class="btn btn-sm btn-blue" onclick="askWhyAi()">🤖 Warum ist das so?</button>
+              <button class="btn btn-sm" onclick="nextSentenceCard()">Nächste →</button>
+            </div>
+          </div>
+
+          <div class="muted mt-2" style="font-size:12.5px">💡 Tippe auf jedes einzelne Wort für den <strong>Wort-für-Wort-Röntgenblick</strong>:</div>
+          <div class="xray-sentence" id="xraySentenceWords"></div>
+
+          <div id="xrayWordDetail" class="xray-box" style="display:none"></div>
+
+          <div class="card-soft mt-2">
+            <div class="between">
+              <strong id="srsTranslationLabel">Deutsche Übersetzung</strong>
+              <button class="btn btn-sm" id="revealSrsBtn" onclick="revealSrsAnswer()">👁️ Lösung &amp; Grammatik zeigen</button>
+            </div>
+            <div id="srsAnswerArea" style="display:none" class="mt-2">
+              <div style="font-size:18px;font-weight:700;color:var(--green)" id="srsDeText"></div>
+              <div class="muted mt-1" id="srsFullLatin"></div>
+              <div class="muted mt-1" id="srsGrammarNote"></div>
+              <div class="row mt-2">
+                <button class="btn btn-sm btn-danger" onclick="rateSrs(1)">Nochmal (10 Min.)</button>
+                <button class="btn btn-sm" onclick="rateSrs(2)">Schwer (1 Tag)</button>
+                <button class="btn btn-sm btn-blue" onclick="rateSrs(3)">Gut (3 Tage)</button>
+                <button class="btn btn-sm btn-green" onclick="rateSrs(4)">Leicht (7 Tage)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="whyAiBox" class="xray-box mt-2" style="display:none"></div>
+        </div>
+      </div>
+
+      <div id="ssub-puzzle" style="display:none">
+        <div class="card">
+          <div class="between">
+            <h3 class="card-title">🧩 SOV-Satz-Puzzle (Verb immer ans Ende!)</h3>
+            <button class="btn btn-sm" onclick="loadNextPuzzle()">Neuer Satz ↻</button>
+          </div>
+          <p class="muted">Baue den deutschen Satz in der echten Punjabi-Wortstellung zusammen:</p>
+          <div class="card-soft mt-1">
+            <div style="font-size:18px;font-weight:700" id="puzzlePromptDe"></div>
+            <div class="muted" id="puzzleHint" style="font-size:12.5px"></div>
+          </div>
+          <div class="mt-2"><strong>Dein gebauter Satz:</strong></div>
+          <div class="puzzle-zone mt-1" id="puzzleTarget"></div>
+          <div class="mt-2"><strong>Wortbausteine (anklicken):</strong></div>
+          <div class="row mt-1" id="puzzleBank"></div>
+          <div class="row mt-2">
+            <button class="btn btn-primary" onclick="checkPuzzle()">✓ Prüfen</button>
+            <button class="btn" onclick="resetCurrentPuzzle()">🧹 Zurücksetzen</button>
+            <button class="btn btn-blue" onclick="playPuzzleAudio()">🔊 Lösung anhören</button>
+          </div>
+          <div id="puzzleFeedback" class="mt-2" style="font-weight:600"></div>
+        </div>
+      </div>
+
+      <div id="ssub-custom" style="display:none">
+        <div class="card">
+          <div class="card-title"><span>⭐ Mein persönliches Vokabel- &amp; Song-Deck</span></div>
+          <p class="muted">Alle Wörter, die du im Song-Decoder oder im Malwai-Wortschatz mit „+ SRS“ speicherst, landen hier.</p>
+          <div id="customDeckList" class="mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MALWAI & SONG-DECODER -->
+    <section id="view-malwai" class="view">
+      <div class="subtabs">
+        <button class="subtab active" data-msub="decoder">🎤 Song-Zeilen-Decoder (KI)</button>
+        <button class="subtab" data-msub="vocab">🔥 Malwai-Wortschatz (40 Wörter)</button>
+        <button class="subtab" data-msub="cheatsheet">📘 Lehrbuch vs. Theth Malwai</button>
+      </div>
+
+      <div id="msub-decoder">
+        <div class="card">
+          <div class="card-title"><span>🎤 Song-Zeilen-Decoder („Lyrics-Röntgenblick“)</span></div>
+          <p class="muted">Füge 1 bis 4 Zeilen aus einem beliebigen Punjabi-Song ein (Gurmukhi ODER lateinisch wie „dil da ni maada“). Die KI zerlegt dir jedes Wort, erklärt Malwai-Slang und lässt dich neue Wörter direkt als Lernkarte speichern.</p>
+          <div class="row mt-1">
+            <button class="btn btn-sm" onclick="fillDecoderPreset('Dil da ni maada, saada waqt zaroor aauga')">Beispiel 1 (Lateinisch)</button>
+            <button class="btn btn-sm" onclick="fillDecoderPreset('ਸਾਨੂੰ ਕਿਸੇ ਦਾ ਡਰ ਨੀ, ਅਸੀਂ ਆਵਦੇ ਹਿਸਾਬ ਨਾਲ ਚੱਲਦੇ ਆਂ')">Beispiel 2 (Gurmukhi)</button>
+          </div>
+          <textarea id="decoderInput" rows="3" class="mt-2" placeholder="Hier 1–4 Zeilen Punjabi (Gurmukhi oder lateinisch) einfügen..."></textarea>
+          <div class="row mt-2">
+            <button id="decodeBtn" class="btn btn-primary" onclick="runSongDecoder()">🔍 Zeilen mit KI zerlegen</button>
+            <button class="btn btn-blue" onclick="playDecoderInput()">🔊 Eingabe anhören</button>
+          </div>
+          <div id="decoderResult" class="mt-3"></div>
+        </div>
+      </div>
+
+      <div id="msub-vocab" style="display:none">
+        <div class="card">
+          <div class="between">
+            <h3 class="card-title">🔥 40 Hochfrequenz-Wörter (Alltag &amp; Punjabi Hip-Hop)</h3>
+            <input type="text" id="vocabSearch" placeholder="Wort suchen (Deutsch, Latin, Gurmukhi)..." style="max-width:280px" oninput="renderMalwaiVocab()" />
+          </div>
+          <div class="grid-3 mt-2" id="malwaiVocabGrid"></div>
+        </div>
+      </div>
+
+      <div id="msub-cheatsheet" style="display:none">
+        <div class="card">
+          <div class="card-title"><span>📘 Spickzettel: Lehrbuch-Punjabi vs. Theth Malwai</span></div>
+          <p class="muted">Genau deshalb klingen Songs von Sidhu Moose Wala &amp; Malwa-Künstlern anders als Standard-Lehrbücher:</p>
+          <div class="table-wrap mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lehrbuch (Standard)</th>
+                  <th>Theth Malwai (Songs/Alltag)</th>
+                  <th>Bedeutung</th>
+                  <th>Erklärung</th>
+                  <th>Audio</th>
+                </tr>
+              </thead>
+              <tbody id="cheatsheetBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HOEREN, DIALOGE & SHADOWING -->
+    <section id="view-listening" class="view">
+      <div class="subtabs">
+        <button class="subtab active" data-lsub="minimal">👂 Minimalpaare (Töne &amp; Hauch)</button>
+        <button class="subtab" data-lsub="dialogues">💬 Mini-Dialoge (3-Stufen)</button>
+        <button class="subtab" data-lsub="shadowing">🎙️ Shadowing &amp; KI-Coach</button>
+      </div>
+
+      <div id="lsub-minimal">
+        <div class="card">
+          <div class="between">
+            <div>
+              <h3 class="card-title">👂 Minimalpaar-Trainer (Töne ↘/↗ &amp; Luftstoß 💨)</h3>
+              <div class="muted">Höre genau auf den einen Lautunterschied – genau das schult dein Ohr für echtes Punjabi.</div>
+            </div>
+            <label class="row" style="font-size:13px;cursor:pointer">
+              <input type="checkbox" id="randomVoiceCheck" checked /> Zufällige Stimme pro Runde
+            </label>
+          </div>
+          <div class="between mt-2">
+            <span class="badge badge-amber" id="mpCatBadge">Kategorie</span>
+            <div class="row">
+              <span class="badge badge-green" id="mpScoreBadge">Treffer: 0 / 0</span>
+              <button class="btn btn-sm" onclick="nextMinimalPair()">Nächstes Paar →</button>
+            </div>
+          </div>
+          <div class="card-soft mt-2 muted" id="mpTip"></div>
+
+          <div class="grid-2 mt-2" id="mpCompareCards"></div>
+
+          <div class="card-soft mt-2" style="text-align:center">
+            <strong>🎯 Hör-Quiz: Welches der beiden Wörter wird abgespielt?</strong>
+            <div class="row mt-2" style="justify-content:center">
+              <button class="btn btn-primary" onclick="playMpQuizTarget()">🔊 Quiz-Wort abspielen</button>
+              <button class="btn" id="mpGuessA" onclick="guessMinimalPair('a')">Wort A</button>
+              <button class="btn" id="mpGuessB" onclick="guessMinimalPair('b')">Wort B</button>
+            </div>
+            <div id="mpQuizFeedback" class="mt-2" style="font-weight:700;min-height:22px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lsub-dialogues" style="display:none">
+        <div class="card">
+          <div class="between">
+            <div class="row" id="dialogueSelector"></div>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="playFullDialogue()">▶ Ganzen Dialog hören</button>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <span class="muted">Untertitel-Stufe:</span>
+            <button class="btn btn-sm" id="subLv1" onclick="setDialogueLevel(1)">Stufe 1: Alles</button>
+            <button class="btn btn-sm" id="subLv2" onclick="setDialogueLevel(2)">Stufe 2: Nur Gurmukhi</button>
+            <button class="btn btn-sm" id="subLv3" onclick="setDialogueLevel(3)">Stufe 3: Nur Audio</button>
+          </div>
+          <div id="dialogueLines" class="mt-2"></div>
+        </div>
+      </div>
+
+      <div id="lsub-shadowing" style="display:none">
+        <div class="card">
+          <div class="between">
+            <h3 class="card-title">🎙️ Shadowing, Pimsleur-Aufbau &amp; KI-Aussprache-Check</h3>
+            <div class="row">
+              <button class="btn btn-sm" onclick="prevShadowing()">←</button>
+              <span class="badge badge-blue" id="shadowIndexBadge">1 / 5</span>
+              <button class="btn btn-sm" onclick="nextShadowing()">→</button>
+            </div>
+          </div>
+          <div class="card-soft mt-2">
+            <div class="gurmukhi" style="font-size:26px;font-weight:700;color:var(--accent-2)" id="shadowPa"></div>
+            <div style="font-size:16px;margin-top:4px" id="shadowLatin"></div>
+            <div class="muted" id="shadowDe"></div>
+            <div class="muted mt-1" style="font-size:12.5px">🎯 Fokus: <span id="shadowFocus"></span></div>
+            <div class="row mt-2">
+              <button class="btn btn-primary" onclick="playShadowTarget(1.0)">🔊 Normal (1,0x)</button>
+              <button class="btn btn-blue" onclick="playShadowTarget(0.75)">🐢 Langsam (0,75x)</button>
+              <button class="btn" onclick="togglePimsleurSteps()">🧱 Langsam zerlegen (Pimsleur)</button>
+            </div>
+            <div id="pimsleurSteps" class="row mt-2" style="display:none"></div>
+          </div>
+
+          <div class="card-soft mt-2">
+            <strong>Deine Mikrofon-Aufnahme:</strong>
+            <div class="row mt-1">
+              <button id="recStartBtn" class="btn btn-danger" onclick="startRecording()">⏺️ Aufnahme starten</button>
+              <button id="recStopBtn" class="btn" onclick="stopRecording()" disabled>⏹️ Stoppen</button>
+              <button id="recCheckBtn" class="btn btn-green" onclick="evaluatePronunciationAi()" disabled>🤖 KI-Aussprache prüfen</button>
+            </div>
+            <audio id="recAudioPlayer" controls class="mt-2" style="width:100%;display:none"></audio>
+            <div id="pronunciationFeedback" class="xray-box mt-2" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RADAR & BACKUP -->
+    <section id="view-radar" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🎯 Verwechslungs-Radar (Deine Schwachstellen)</span></div>
+          <p class="muted">Zeichen und Minimalpaare, bei denen du dich vertan hast, erscheinen hier automatisch oben.</p>
+          <div id="trackedMistakesList" class="mt-2"></div>
+          <div class="mt-3">
+            <strong>Klassische Gurmukhi-Doppelgänger:</strong>
+            <div id="confusableGroupsList" class="mt-1"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>💾 Lernstand sichern &amp; wiederherstellen (JSON)</span></div>
+          <p class="muted">Übertrage deinen kompletten Fortschritt (Gurmukhi-Stufen, SRS-Karten, eigene Song-Vokabeln, Streak) zwischen PC und Smartphone.</p>
+          <div class="row mt-2">
+            <button class="btn btn-primary" onclick="exportBackupJson()">⬇️ Backup herunterladen (.json)</button>
+            <label class="btn btn-blue" style="display:inline-flex;align-items:center;gap:6px">
+              ⬆️ Backup importieren
+              <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)" />
+            </label>
+          </div>
+          <div class="card-soft mt-3">
+            <strong>📊 Statistik-Übersicht</strong>
+            <div id="statsSummary" class="mt-1 muted"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Schnelltest Modal -->
+  <div id="quickTtsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="between">
+        <h3 class="card-title">🔊 Aussprache-Schnelltest (Gemini KI-Stimme)</h3>
+        <button class="btn btn-sm" onclick="closeQuickTts()">✕</button>
+      </div>
+      <p class="muted">Tippe ein beliebiges Punjabi-Wort oder einen Satz (Gurmukhi oder lateinisch) ein und höre ihn direkt:</p>
+      <input type="text" id="quickTtsInput" class="mt-1" placeholder="z. B. ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ oder Dil da ni maada" value="ਦਿਲ ਦਾ ਨੀ ਮਾੜਾ" />
+      <div class="row mt-2">
+        <button class="btn btn-primary" onclick="runQuickTts(1.0)">🔊 Abspielen (1,0x)</button>
+        <button class="btn btn-blue" onclick="runQuickTts(0.75)">🐢 Langsam (0,75x)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="data/punjabi-data.js"></script>
+  <script>
+    (function () {
+      const D = window.PUNJABI_DATA;
+      if (!D) {
+        alert('Fehler: data/punjabi-data.js konnte nicht geladen werden.');
+        return;
+      }
+
+      const STORAGE_KEY = 'punjabi_level0_malwai_v1';
+      const todayKey = () => new Date().toISOString().slice(0, 10);
+
+      // Default State
+      function loadState() {
+        const fallback = {
+          profile: { gender: 'male', translitMode: 'always', voice: 'Kore', speed: 1.0 },
+          completedStages: [],
+          learnedChars: [],
+          srs: {},
+          customCards: [],
+          dailyPlan: { date: todayKey(), gurmukhi: false, sentences: false, listening: false },
+          streak: { count: 1, lastDate: todayKey() },
+          mistakes: {}
         };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...fallback,
+            ...parsed,
+            profile: { ...fallback.profile, ...(parsed.profile || {}) },
+            dailyPlan: parsed.dailyPlan?.date === todayKey() ? parsed.dailyPlan : fallback.dailyPlan,
+            streak: parsed.streak || fallback.streak,
+            mistakes: parsed.mistakes || {}
+          };
+          // Update streak if new day
+          const t = todayKey();
+          if (merged.streak.lastDate !== t) {
+            const prev = new Date(merged.streak.lastDate);
+            const now = new Date(t);
+            const diffDays = Math.round((now - prev) / 86400000);
+            merged.streak.count = diffDays === 1 ? (merged.streak.count + 1) : 1;
+            merged.streak.lastDate = t;
+          }
+          return merged;
+        } catch {
+          return fallback;
+        }
+      }
 
-        // =========================================================================
-        // 2. KURATIERTE LERNDATEN (INDISCHES PUNJABI / GURMUKHI)
-        // =========================================================================
-        const MINIMAL_PAIRS = [
-            {
-                id: "kal-khal",
-                category: "Unbehaucht vs. Behaucht (ਕ / ਖ)",
-                explanation: "Bei ਕ (k) entweicht kaum Luft. Bei ਖ (kh) folgt ein deutlicher Luftstoß direkt nach dem k.",
-                words: [
-                    { pa: "ਕੱਲ੍ਹ", translit: "kal", de: "gestern / morgen", tip: "Unbehauchtes k" },
-                    { pa: "ਖੱਲ", translit: "khal", de: "Haut / Fell", tip: "Behauchtes kh (mit Luftstoß)" }
-                ]
-            },
-            {
-                id: "kar-ghar",
-                category: "Mittelton vs. Tiefton (ਕ / ਘ)",
-                explanation: "Das Zeichen ਘ (gh) erzeugt im modernen Punjabi am Wortanfang ein stimmloses k mit tiefem, ansteigendem Ton auf dem Vokal.",
-                words: [
-                    { pa: "ਕਰ", translit: "kar", de: "tu / mach!", tip: "Neutraler Mittelton" },
-                    { pa: "ਘਰ", translit: "ghar (kàr)", de: "Haus / Zuhause", tip: "Tiefton auf dem a" }
-                ]
-            },
-            {
-                id: "pal-phal",
-                category: "Unbehaucht vs. Behaucht (ਪ / ਫ)",
-                explanation: "ਪ (p) ist weich ohne Luftstoß. ਫ (ph) wird mit kräftigem Hauch gesprochen (nicht wie deutsches f!).",
-                words: [
-                    { pa: "ਪਲ", translit: "pal", de: "Moment / Augenblick", tip: "Unbehauchtes p" },
-                    { pa: "ਫਲ", translit: "phal", de: "Frucht / Ergebnis", tip: "Behauchtes p + h" }
-                ]
-            },
-            {
-                id: "kora-ghora",
-                category: "Mittelton vs. Tiefton (ਕੋ / ਘੋ)",
-                explanation: "Achte auf die Tonhöhe des langen 'o': Bei ਕੋੜਾ bleibt die Stimme eben, bei ਘੋੜਾ sinkt sie deutlich ab.",
-                words: [
-                    { pa: "ਕੋੜਾ", translit: "koṛā", de: "bitter / Peitsche", tip: "Ebener Mittelton" },
-                    { pa: "ਘੋੜਾ", translit: "ghoṛā (kòṛā)", de: "Pferd", tip: "Tiefton auf dem o" }
-                ]
-            },
-            {
-                id: "tal-thal",
-                category: "Dentales t vs. Behauchtes th (ਤ / ਥ)",
-                explanation: "Zungenspitze an die oberen Schneidezähne: ਤ ohne Luft, ਥ mit deutlichem Hauch.",
-                words: [
-                    { pa: "ਤਾਲ", translit: "tāl", de: "Rhythmus / Takt", tip: "Unbehauchtes dentales t" },
-                    { pa: "ਥਾਲ", translit: "thāl", de: "Tablett / großer Teller", tip: "Behauchtes th" }
-                ]
-            },
-            {
-                id: "bal-bhal",
-                category: "Stimmhaft vs. Tiefton (ਬ / ਭ)",
-                explanation: "ਭ (bh) am Wortanfang wird wie ein p mit Tiefton gesprochen – ein klassisches Merkmal der Tonsprache Punjabi.",
-                words: [
-                    { pa: "ਬਾਲ", translit: "bāl", de: "Kind", tip: "Stimmhaftes b, Mittelton" },
-                    { pa: "ਭਾਲ", translit: "bhāl (pàl)", de: "Suche", tip: "Tiefton auf dem langen ā" }
-                ]
-            }
-        ];
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        updateHeaderAndDashboard();
+      }
 
-        const FLASHCARDS = [
-            {
-                id: "fc-1",
-                category: "Begrüßung",
-                pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ!",
-                translit: "Sat Srī Akāl!",
-                de: "Hallo / Guten Tag!",
-                note: "Der universelle, respektvolle Gruß im indischen Punjabi – für Begrüßung und Abschied."
-            },
-            {
-                id: "fc-2",
-                category: "Begrüßung",
-                pa: "ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
-                translit: "Tusīṁ kiveṁ ho?",
-                de: "Wie geht es Ihnen / dir? (höflich)",
-                note: "„ਤੁਸੀਂ“ (tusīṁ) ist die höfliche Anrede und wird auch für Ältere und in der Familie genutzt."
-            },
-            {
-                id: "fc-3",
-                category: "Höflichkeit",
-                pa: "ਮੈਂ ਠੀਕ ਹਾਂ, ਧੰਨਵਾਦ।",
-                translit: "Maiṁ ṭhīk hāṁ, dhanvād.",
-                de: "Mir geht es gut, danke.",
-                note: "„ਠੀਕ“ (ṭhīk) hat ein retroflexes, behauchtes ṭh (Zungenspitze leicht nach hinten gerollt)."
-            },
-            {
-                id: "fc-4",
-                category: "Familie",
-                pa: "ਇਹ ਮੇਰਾ ਪਰਿਵਾਰ ਹੈ।",
-                translit: "Ih merā parivār hai.",
-                de: "Das ist meine Familie.",
-                note: "Das Verb „ਹੈ“ (hai = ist) steht im Punjabi wie im Deutschen bei Nebensätzen immer am Satzende."
-            },
-            {
-                id: "fc-5",
-                category: "Essen",
-                pa: "ਮੈਨੂੰ ਚਾਹ ਚਾਹੀਦੀ ਹੈ।",
-                translit: "Mainūṁ cāh cāhīdī hai.",
-                de: "Ich möchte gerne Tee (Chai).",
-                note: "„ਚਾਹ“ (cāh) hat einen hohen Ton durch das abschließende ਹ (h)."
-            },
-            {
-                id: "fc-6",
-                category: "Essen",
-                pa: "ਖਾਣਾ ਬਹੁਤ ਸੁਆਦ ਹੈ!",
-                translit: "Khāṇā bahut suād hai!",
-                de: "Das Essen ist sehr lecker!",
-                note: "Achte auf das behauchte ਖ (kh) am Anfang von „ਖਾਣਾ“ (khāṇā)."
-            },
-            {
-                id: "fc-7",
-                category: "Markt",
-                pa: "ਇਹ ਕਿੰਨੇ ਦਾ ਹੈ?",
-                translit: "Ih kinne dā hai?",
-                de: "Wie viel kostet das?",
-                note: "Unverzichtbar beim Einkaufen. Für weibliche Nomen sagt man „ਕਿੰਨੇ ਦੀ“ (kinne dī)."
-            },
-            {
-                id: "fc-8",
-                category: "Höflichkeit",
-                pa: "ਕਿਰਪਾ ਕਰਕੇ ਹੌਲੀ ਬੋਲੋ।",
-                translit: "Kirpā karke haulī bolo.",
-                de: "Bitte sprechen Sie langsam.",
-                note: "Sehr hilfreich für echte Gespräche: „ਹੌਲੀ“ (haulī) bedeutet langsam oder leise."
-            },
-            {
-                id: "fc-9",
-                category: "Alltag",
-                pa: "ਮੈਂ ਪੰਜਾਬੀ ਸਿੱਖ ਰਿਹਾ ਹਾਂ।",
-                translit: "Maiṁ Panjābī sikkh rihā hāṁ.",
-                de: "Ich lerne gerade Punjabi. (männlich)",
-                note: "Weibliche Sprecherinnen sagen „ਸਿੱਖ ਰਹੀ ਹਾਂ“ (sikkh rahī hāṁ)."
-            },
-            {
-                id: "fc-10",
-                category: "Abschied",
-                pa: "ਫਿਰ ਮਿਲਾਂਗੇ!",
-                translit: "Phir milāṁge!",
-                de: "Bis bald / Wir sehen uns wieder!",
-                note: "„ਫਿਰ“ (phir) beginnt mit einem behauchten p+h."
-            }
-        ];
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+      }
 
-        const GURMUKHI_CHARS = [
-            { char: "ੳ", name: "Ura", sound: "Vokalträger für u / ū / o", examplePa: "ਊਠ", exampleTranslit: "ūṭh", exampleDe: "Kamel" },
-            { char: "ਅ", name: "Aira", sound: "Vokalträger für a / ā / ai / au", examplePa: "ਅੰਬ", exampleTranslit: "amb", exampleDe: "Mango" },
-            { char: "ੲ", name: "Iri", sound: "Vokalträger für i / ī / e", examplePa: "ਇੱਟ", exampleTranslit: "iṭṭ", exampleDe: "Ziegelstein" },
-            { char: "ਸ", name: "Sassa", sound: "Stimmloses s (wie in ‚Bus‘)", examplePa: "ਸੇਬ", exampleTranslit: "seb", exampleDe: "Apfel" },
-            { char: "ਹ", name: "Haha", sound: "h am Wortanfang, sonst Tonmarker", examplePa: "ਹਾਥੀ", exampleTranslit: "hāthī", exampleDe: "Elefant" },
-            { char: "ਕ", name: "Kakka", sound: "Unbehauchtes k", examplePa: "ਕਮਲ", exampleTranslit: "kamal", exampleDe: "Lotus" },
-            { char: "ਖ", name: "Khakha", sound: "Behauchtes kh (mit Luftstoß)", examplePa: "ਖੀਰ", exampleTranslit: "khīr", exampleDe: "Milchreis" },
-            { char: "ਗ", name: "Gagga", sound: "Stimmhaftes g", examplePa: "ਗਾਂ", exampleTranslit: "gāṁ", exampleDe: "Kuh" },
-            { char: "ਘ", name: "Ghagga", sound: "Tiefton-k (am Wortanfang)", examplePa: "ਘਰ", exampleTranslit: "ghar", exampleDe: "Haus" },
-            { char: "ਚ", name: "Chacha", sound: "Unbehauchtes tsch", examplePa: "ਚਾਹ", exampleTranslit: "cāh", exampleDe: "Tee" },
-            { char: "ਛ", name: "Chhachha", sound: "Behauchtes tsch + h", examplePa: "ਛੱਤ", exampleTranslit: "chhatt", exampleDe: "Dach" },
-            { char: "ਜ", name: "Jajja", sound: "Stimmhaftes dsch (wie in ‚Dschungel‘)", examplePa: "ਜਲ", exampleTranslit: "jal", exampleDe: "Wasser" },
-            { char: "ਪ", name: "Pappa", sound: "Unbehauchtes p", examplePa: "ਪਾਣੀ", exampleTranslit: "pāṇī", exampleDe: "Wasser" },
-            { char: "ਫ", name: "Phapha", sound: "Behauchtes p + h", examplePa: "ਫੁੱਲ", exampleTranslit: "phull", exampleDe: "Blume" },
-            { char: "ਮ", name: "Mamma", sound: "m (wie im Deutschen)", examplePa: "ਮਾਂ", exampleTranslit: "māṁ", exampleDe: "Mutter" }
-        ];
+      // ============================================================
+      // INDEXEDDB AUDIO CACHE + GEMINI TTS ENGINE
+      // ============================================================
+      const memoryAudioCache = new Map();
+      let audioDb = null;
 
-        const DIALOGUES = [
-            {
-                title: "Auf dem Markt",
-                lines: [
-                    { speaker: "Kundin", pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਇਹ ਸੇਬ ਕਿੰਨੇ ਦੇ ਹਨ?", translit: "Sat Srī Akāl jī, ih seb kinne de han?", de: "Guten Tag, wie viel kosten diese Äpfel?" },
-                    { speaker: "Verkäufer", pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਇਹ ਸੌ ਰੁਪਏ ਕਿਲੋ ਹਨ।", translit: "Sat Srī Akāl! Ih sau rupae kilo han.", de: "Guten Tag! Die kosten hundert Rupien pro Kilo." },
-                    { speaker: "Kundin", pa: "ਠੀਕ ਹੈ, ਮੈਨੂੰ ਇੱਕ ਕਿਲੋ ਦੇ ਦਿਓ।", translit: "Ṭhīk hai, mainūṁ ikk kilo de dio.", de: "In Ordnung, geben Sie mir bitte ein Kilo." },
-                    { speaker: "Verkäufer", pa: "ਜੀ ਜ਼ਰੂਰ, ਇਹ ਲਓ। ਧੰਨਵਾਦ!", translit: "Jī zarūr, ih lao. Dhanvād!", de: "Sehr gerne, bitte schön. Danke!" }
-                ]
-            },
-            {
-                title: "Bei Freunden zu Gast",
-                lines: [
-                    { speaker: "Gastgeber", pa: "ਜੀ ਆਇਆਂ ਨੂੰ! ਅੰਦਰ ਆਓ, ਬੈਠੋ।", translit: "Jī āiāṁ nūṁ! Andar āo, baiṭho.", de: "Herzlich willkommen! Komm rein, setz dich." },
-                    { speaker: "Gast", pa: "ਧੰਨਵਾਦ! ਤੁਹਾਡਾ ਘਰ ਬਹੁਤ ਸੋਹਣਾ ਹੈ।", translit: "Dhanvād! Tuhāḍā ghar bahut sohaṇā hai.", de: "Danke! Dein Haus ist sehr schön." },
-                    { speaker: "Gastgeber", pa: "ਕੀ ਤੁਸੀਂ ਚਾਹ ਪੀਓਗੇ ਜਾਂ ਪਾਣੀ?", translit: "Kī tusīṁ cāh pīoge jāṁ pāṇī?", de: "Möchtest du Tee oder Wasser trinken?" },
-                    { speaker: "Gast", pa: "ਮੈਨੂੰ ਇੱਕ ਕੱਪ ਗਰਮ ਚਾਹ ਚਾਹੀਦੀ ਹੈ।", translit: "Mainūṁ ikk kapp garam cāh cāhīdī hai.", de: "Ich hätte gerne eine Tasse heißen Tee." }
-                ]
-            }
-        ];
-
-        // =========================================================================
-        // 3. GEMINI TTS ENGINE (PCM -> WAV, IN-MEMORY CACHE, EXPONENTIAL BACKOFF)
-        // =========================================================================
-
-        /**
-         * Zeigt eine dezente Toast-Nachricht an (ersetzt alert()).
-         */
-        function showToast(message, type = "info") {
-            const container = document.getElementById("toast-container");
-            const toast = document.createElement("div");
-            const colors = {
-                info: "bg-indigoDeep-900 text-white border-indigo-700",
-                success: "bg-emerald-700 text-white border-emerald-600",
-                error: "bg-rose-700 text-white border-rose-600"
+      function initAudioDb() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open('PunjabiAudioCacheDB', 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('audios')) {
+                db.createObjectStore('audios', { keyPath: 'key' });
+              }
             };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add("opacity-0", "translate-y-2");
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        }
-
-        /**
-         * Dekodiert Base64 in einen ArrayBuffer.
-         */
-        function base64ToArrayBuffer(base64) {
-            const binaryString = atob(base64);
-            const len = binaryString.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
-            return bytes.buffer;
-        }
-
-        /**
-         * Wandelt signierte 16-Bit-PCM-Daten (audio/L16) in einen abspielbaren WAV-Blob um.
-         */
-        function pcmToWav(pcm16, sampleRate = 24000) {
-            const numChannels = 1;
-            const bitsPerSample = 16;
-            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
-            const blockAlign = numChannels * (bitsPerSample / 8);
-            const dataSize = pcm16.byteLength;
-            const buffer = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(buffer);
-
-            const writeString = (offset, str) => {
-                for (let i = 0; i < str.length; i++) {
-                    view.setUint8(offset + i, str.charCodeAt(i));
-                }
+            req.onsuccess = (e) => {
+              audioDb = e.target.result;
+              refreshCacheCount();
+              resolve(audioDb);
             };
-
-            writeString(0, "RIFF");
-            view.setUint32(4, 36 + dataSize, true);
-            writeString(8, "WAVE");
-            writeString(12, "fmt ");
-            view.setUint32(16, 16, true);           // Subchunk1Size (PCM)
-            view.setUint16(20, 1, true);            // AudioFormat (1 = PCM)
-            view.setUint16(22, numChannels, true);
-            view.setUint32(24, sampleRate, true);
-            view.setUint32(28, byteRate, true);
-            view.setUint16(32, blockAlign, true);
-            view.setUint16(34, bitsPerSample, true);
-            writeString(36, "data");
-            view.setUint32(40, dataSize, true);
-
-            const pcmBytes = new Uint8Array(pcm16.buffer, pcm16.byteOffset, pcm16.byteLength);
-            new Uint8Array(buffer, 44).set(pcmBytes);
-
-            return new Blob([buffer], { type: "audio/wav" });
-        }
-
-        /**
-         * Ruft die Gemini TTS API mit Exponential Backoff auf.
-         */
-        async function fetchGeminiTTS(text, voiceName) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
-            const payload = {
-                contents: [{
-                    parts: [{
-                        text: `Say clearly and naturally in authentic Indian Punjabi (Gurmukhi pronunciation with accurate tones and aspirated consonants): ${text}`
-                    }]
-                }],
-                generationConfig: {
-                    responseModalities: ["AUDIO"],
-                    speechConfig: {
-                        voiceConfig: {
-                            prebuiltVoiceConfig: { voiceName: voiceName }
-                        }
-                    }
-                },
-                model: TTS_MODEL
-            };
-
-            const delays = [1000, 2000, 4000];
-            let lastError = null;
-
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        if (response.status === 429 || response.status >= 500) {
-                            throw new Error(`HTTP ${response.status}`);
-                        }
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData?.error?.message || `HTTP ${response.status}`);
-                    }
-
-                    const result = await response.json();
-                    const part = result?.candidates?.[0]?.content?.parts?.[0];
-                    const audioData = part?.inlineData?.data;
-                    const mimeType = part?.inlineData?.mimeType || "audio/L16;rate=24000";
-
-                    if (!audioData) {
-                        throw new Error("Keine Audiodaten in der KI-Antwort erhalten.");
-                    }
-
-                    const rateMatch = mimeType.match(/rate=(\d+)/);
-                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                    const pcmBuffer = base64ToArrayBuffer(audioData);
-                    const pcm16 = new Int16Array(pcmBuffer);
-                    const wavBlob = pcmToWav(pcm16, sampleRate);
-                    return URL.createObjectURL(wavBlob);
-                } catch (err) {
-                    lastError = err;
-                    if (attempt < delays.length) {
-                        await new Promise(res => setTimeout(res, delays[attempt]));
-                    }
-                }
-            }
-            throw lastError;
-        }
-
-        /**
-         * Setzt einen Button kurzzeitig in den Ladezustand (mit Wellen-Animation).
-         */
-        function setButtonLoading(btn, isLoading) {
-            if (!btn) return;
-            if (isLoading) {
-                btn.dataset.origHtml = btn.innerHTML;
-                btn.disabled = true;
-                btn.classList.add("opacity-80", "cursor-wait");
-                btn.innerHTML = `
-                    <span class="inline-flex items-end gap-0.5 h-3.5">
-                        <span class="w-1 h-full bg-current rounded-full animate-wave-1"></span>
-                        <span class="w-1 h-full bg-current rounded-full animate-wave-2"></span>
-                        <span class="w-1 h-full bg-current rounded-full animate-wave-3"></span>
-                    </span>
-                    <span>Lädt KI...</span>
-                `;
-            } else {
-                if (btn.dataset.origHtml) {
-                    btn.innerHTML = btn.dataset.origHtml;
-                }
-                btn.disabled = false;
-                btn.classList.remove("opacity-80", "cursor-wait");
-            }
-        }
-
-        /**
-         * Zentrale Funktion zum Abspielen von Punjabi-Text über Gemini TTS + Cache.
-         */
-        async function speakPunjabi(text, options = {}) {
-            const cleanText = (text || "").trim();
-            if (!cleanText) return;
-
-            const voice = options.voice || state.voice;
-            const speed = options.speed || state.playbackRate;
-            const triggerBtn = options.button || null;
-            const cacheKey = `${voice}::${cleanText}`;
-
-            // Laufende Wiedergabe stoppen
-            if (state.currentAudio) {
-                state.currentAudio.pause();
-                state.currentAudio.currentTime = 0;
-            }
-
-            try {
-                let audioUrl = state.audioCache.get(cacheKey);
-
-                if (!audioUrl) {
-                    setButtonLoading(triggerBtn, true);
-                    audioUrl = await fetchGeminiTTS(cleanText, voice);
-                    state.audioCache.set(cacheKey, audioUrl);
-                    document.getElementById("cache-badge").textContent = `⚡ ${state.audioCache.size} gecacht`;
-                }
-
-                const audio = new Audio(audioUrl);
-                audio.playbackRate = speed;
-                state.currentAudio = audio;
-                await audio.play();
-            } catch (err) {
-                if (state.useFallback && "speechSynthesis" in window) {
-                    showToast("KI-Audio fehlgeschlagen – nutze Notfall-Browser-Stimme.", "error");
-                    window.speechSynthesis.cancel();
-                    const utter = new SpeechSynthesisUtterance(cleanText);
-                    utter.lang = "pa-IN";
-                    utter.rate = speed;
-                    window.speechSynthesis.speak(utter);
-                } else {
-                    showToast("KI-Aussprache konnte gerade nicht geladen werden. Bitte erneut versuchen oder Notfall-Fallback aktivieren.", "error");
-                }
-            } finally {
-                setButtonLoading(triggerBtn, false);
-            }
-        }
-
-        // =========================================================================
-        // 4. MODUL 1: MINIMALPAAR-TRAINING
-        // =========================================================================
-        function renderMinimalPairsCompare() {
-            const container = document.getElementById("mp-compare-view");
-            container.innerHTML = "";
-
-            MINIMAL_PAIRS.forEach((pair) => {
-                const card = document.createElement("div");
-                card.className = "bg-white rounded-2xl border border-amber-200 shadow-sm p-5 flex flex-col justify-between space-y-4";
-
-                const [w0, w1] = pair.words;
-                card.innerHTML = `
-                    <div>
-                        <div class="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 inline-block px-2.5 py-1 rounded-full border border-saffron-200">
-                            ${pair.category}
-                        </div>
-                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${pair.explanation}</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        ${[w0, w1].map((w) => `
-                            <button class="mp-word-btn group text-left p-3.5 rounded-xl bg-cream hover:bg-saffron-50 border border-amber-200 hover:border-saffron-500 transition flex flex-col justify-between gap-2" data-text="${w.pa}">
-                                <div class="flex items-start justify-between">
-                                    <span class="font-gurmukhi text-2xl sm:text-3xl font-bold text-indigoDeep-900">${w.pa}</span>
-                                    <span class="text-base group-hover:scale-110 transition">🔊</span>
-                                </div>
-                                <div>
-                                    <div class="text-sm font-semibold text-indigoDeep-800">${w.translit}</div>
-                                    <div class="text-xs text-slate-600">${w.de}</div>
-                                    <div class="text-[11px] text-saffron-700 mt-1 font-medium">${w.tip}</div>
-                                </div>
-                            </button>
-                        `).join("")}
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-amber-100 text-xs">
-                        <button class="mp-compare-both text-indigoDeep-900 hover:text-saffron-700 font-semibold flex items-center gap-1 transition" data-w0="${w0.pa}" data-w1="${w1.pa}">
-                            <span>▶</span> Beide nacheinander
-                        </button>
-                        <button class="mp-alt-voice text-slate-500 hover:text-indigoDeep-900 underline transition" data-w0="${w0.pa}" data-w1="${w1.pa}">
-                            Andere Stimme testen
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-
-            // Event-Listener für einzelne Wörter
-            container.querySelectorAll(".mp-word-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    speakPunjabi(btn.dataset.text, { button: btn });
-                });
-            });
-
-            // Beide Wörter nacheinander abspielen
-            container.querySelectorAll(".mp-compare-both").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    await speakPunjabi(btn.dataset.w0, { button: btn });
-                    setTimeout(() => speakPunjabi(btn.dataset.w1), 1300);
-                });
-            });
-
-            // Mit zufälliger anderer Stimme testen
-            container.querySelectorAll(".mp-alt-voice").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const voices = ["Kore", "Puck", "Aoede"].filter(v => v !== state.voice);
-                    const altVoice = voices[Math.floor(Math.random() * voices.length)];
-                    showToast(`Spiele mit Stimme „${altVoice}“ ab...`, "info");
-                    speakPunjabi(`${btn.dataset.w0} ... ${btn.dataset.w1}`, { voice: altVoice });
-                });
-            });
-        }
-
-        function startQuizRound() {
-            const pair = MINIMAL_PAIRS[Math.floor(Math.random() * MINIMAL_PAIRS.length)];
-            state.quizCurrentPair = pair;
-            state.quizTargetIdx = Math.random() < 0.5 ? 0 : 1;
-            state.quizAnswered = false;
-
-            const optionsEl = document.getElementById("quiz-options");
-            const feedbackEl = document.getElementById("quiz-feedback");
-            const nextBtn = document.getElementById("quiz-next-btn");
-
-            feedbackEl.classList.add("hidden");
-            nextBtn.classList.add("hidden");
-            optionsEl.innerHTML = "";
-
-            pair.words.forEach((w, idx) => {
-                const btn = document.createElement("button");
-                btn.className = "p-5 rounded-2xl border-2 border-amber-200 bg-cream hover:border-saffron-500 hover:bg-saffron-50 transition text-center space-y-1";
-                btn.innerHTML = `
-                    <div class="font-gurmukhi text-3xl font-bold text-indigoDeep-900">${w.pa}</div>
-                    <div class="text-sm font-semibold text-slate-700">${w.translit}</div>
-                    <div class="text-xs text-slate-500">${w.de}</div>
-                `;
-                btn.addEventListener("click", () => handleQuizAnswer(idx, btn));
-                optionsEl.appendChild(btn);
-            });
-        }
-
-        function handleQuizAnswer(selectedIdx, btn) {
-            if (state.quizAnswered) return;
-            state.quizAnswered = true;
-            state.quizTotal++;
-
-            const isCorrect = selectedIdx === state.quizTargetIdx;
-            const targetWord = state.quizCurrentPair.words[state.quizTargetIdx];
-            const feedbackEl = document.getElementById("quiz-feedback");
-
-            if (isCorrect) {
-                state.quizScore++;
-                btn.classList.replace("border-amber-200", "border-emerald-500");
-                btn.classList.add("bg-emerald-50");
-                feedbackEl.className = "p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200";
-                feedbackEl.innerHTML = `✅ <strong>Richtig!</strong> Es war <span class="font-gurmukhi font-bold">${targetWord.pa}</span> (${targetWord.translit} – ${targetWord.de}). ${state.quizCurrentPair.explanation}`;
-            } else {
-                btn.classList.replace("border-amber-200", "border-rose-500");
-                btn.classList.add("bg-rose-50");
-                feedbackEl.className = "p-4 rounded-xl text-sm font-medium bg-rose-50 text-rose-900 border border-rose-200";
-                feedbackEl.innerHTML = `❌ <strong>Nicht ganz.</strong> Gesucht war <span class="font-gurmukhi font-bold">${targetWord.pa}</span> (${targetWord.translit} – ${targetWord.de}). Tipp: ${targetWord.tip}.`;
-            }
-
-            document.getElementById("quiz-score").textContent = state.quizScore;
-            document.getElementById("quiz-total").textContent = state.quizTotal;
-            document.getElementById("quiz-next-btn").classList.remove("hidden");
-        }
-
-        // =========================================================================
-        // 5. MODUL 2: SATZ-LERNKARTEN (SRS & ACTIVE RECALL)
-        // =========================================================================
-        function loadSRSProgress() {
-            try {
-                const saved = localStorage.getItem("punjabi_srs_v1");
-                state.srsProgress = saved ? JSON.parse(saved) : {};
-            } catch {
-                state.srsProgress = {};
-            }
-        }
-
-        function saveSRSProgress() {
-            try {
-                localStorage.setItem("punjabi_srs_v1", JSON.stringify(state.srsProgress));
-            } catch {
-                // Ignorieren falls localStorage blockiert ist
-            }
-        }
-
-        function renderFlashcard() {
-            const card = FLASHCARDS[state.fcIndex];
-            state.fcRevealed = false;
-
-            document.getElementById("fc-index").textContent = state.fcIndex + 1;
-            document.getElementById("fc-total").textContent = FLASHCARDS.length;
-            document.getElementById("fc-category").textContent = card.category;
-            document.getElementById("fc-gurmukhi").textContent = card.pa;
-            document.getElementById("fc-translit").textContent = card.translit;
-            document.getElementById("fc-german").textContent = card.de;
-            document.getElementById("fc-note").textContent = card.note;
-
-            // SRS-Status der Karte
-            const prog = state.srsProgress[card.id];
-            const badge = document.getElementById("fc-srs-badge");
-            const labels = { again: "Wiederholen", hard: "Schwer", good: "Gut", easy: "Gemeistert" };
-            badge.textContent = prog ? `Status: ${labels[prog.rating] || "Gelernt"}` : "Neu";
-
-            // Gesamtstatistik
-            const mastered = Object.values(state.srsProgress).filter(p => p.rating === "good" || p.rating === "easy").length;
-            document.getElementById("fc-mastery-stats").textContent = `${mastered} / ${FLASHCARDS.length} sicher`;
-
-            // Lautschrift-Fade anwenden
-            applyTranslitFade();
-
-            // Antwort verstecken
-            document.getElementById("fc-answer-area").classList.add("hidden");
-            document.getElementById("fc-reveal-wrap").classList.remove("hidden");
-            document.getElementById("fc-rating-wrap").classList.add("hidden");
-        }
-
-        function applyTranslitFade() {
-            const el = document.getElementById("fc-translit");
-            el.classList.remove("opacity-100", "opacity-25", "opacity-0", "select-none");
-            if (state.fcFade === "full") {
-                el.classList.add("opacity-100");
-            } else if (state.fcFade === "dim") {
-                el.classList.add("opacity-25");
-            } else {
-                el.classList.add("opacity-0", "select-none");
-            }
-        }
-
-        // =========================================================================
-        // 6. MODUL 3: GURMUKHI-SCHREIBTRAINER (CANVAS FINGER TRACING)
-        // =========================================================================
-        let canvas, ctx, isDrawing = false, currentStroke = [];
-
-        function initTracingModule() {
-            const grid = document.getElementById("gurmukhi-grid");
-            grid.innerHTML = "";
-
-            GURMUKHI_CHARS.forEach((item, idx) => {
-                const btn = document.createElement("button");
-                btn.className = `trace-char-btn p-2.5 rounded-xl border text-center transition flex flex-col items-center ${idx === state.traceIndex ? "bg-indigoDeep-900 text-white border-indigoDeep-900 shadow-sm" : "bg-cream text-indigoDeep-900 border-amber-200 hover:bg-saffron-50"}`;
-                btn.innerHTML = `
-                    <span class="font-gurmukhi text-2xl font-bold leading-none">${item.char}</span>
-                    <span class="text-[10px] mt-1 opacity-80">${item.name}</span>
-                `;
-                btn.addEventListener("click", () => {
-                    state.traceIndex = idx;
-                    state.strokes = [];
-                    initTracingModule();
-                    updateTracingInfo();
-                    redrawCanvas();
-                });
-                grid.appendChild(btn);
-            });
-        }
-
-        function updateTracingInfo() {
-            const item = GURMUKHI_CHARS[state.traceIndex];
-            document.getElementById("trace-char-badge").textContent = item.char;
-            document.getElementById("trace-char-name").textContent = `${item.name} (${item.char})`;
-            document.getElementById("trace-char-sound").textContent = item.sound;
-            document.getElementById("trace-example-text").innerHTML = `
-                <span class="font-gurmukhi text-lg mr-1.5">${item.examplePa}</span> (${item.exampleTranslit} – ${item.exampleDe})
-            `;
-        }
-
-        function setupCanvas() {
-            canvas = document.getElementById("tracing-canvas");
-            ctx = canvas.getContext("2d");
-
-            const resizeCanvas = () => {
-                const rect = canvas.getBoundingClientRect();
-                if (rect.width === 0) return;
-                const dpr = window.devicePixelRatio || 1;
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                redrawCanvas();
-            };
-
-            const getPos = (e) => {
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return {
-                    x: (clientX - rect.left) / rect.width,
-                    y: (clientY - rect.top) / rect.height
-                };
-            };
-
-            const startDraw = (e) => {
-                e.preventDefault();
-                isDrawing = true;
-                currentStroke = [getPos(e)];
-                state.strokes.push(currentStroke);
-                redrawCanvas();
-            };
-
-            const moveDraw = (e) => {
-                if (!isDrawing) return;
-                e.preventDefault();
-                currentStroke.push(getPos(e));
-                redrawCanvas();
-            };
-
-            const endDraw = () => {
-                isDrawing = false;
-            };
-
-            canvas.addEventListener("mousedown", startDraw);
-            canvas.addEventListener("mousemove", moveDraw);
-            window.addEventListener("mouseup", endDraw);
-
-            canvas.addEventListener("touchstart", startDraw, { passive: false });
-            canvas.addEventListener("touchmove", moveDraw, { passive: false });
-            window.addEventListener("touchend", endDraw);
-
-            window.addEventListener("resize", resizeCanvas);
-            canvas._resize = resizeCanvas;
-            resizeCanvas();
-        }
-
-        function redrawCanvas() {
-            if (!canvas || !ctx) return;
-            const rect = canvas.getBoundingClientRect();
-            const w = rect.width;
-            const h = rect.height;
-            if (w === 0 || h === 0) return;
-
-            ctx.clearRect(0, 0, w, h);
-
-            // Hilfslinien (Kopfzeile & Mittellinie für Gurmukhi)
-            ctx.strokeStyle = "rgba(217, 119, 6, 0.18)";
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([6, 6]);
-            ctx.beginPath();
-            ctx.moveTo(20, h * 0.28);
-            ctx.lineTo(w - 20, h * 0.28);
-            ctx.moveTo(20, h * 0.78);
-            ctx.lineTo(w - 20, h * 0.78);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Blasse Zeichen-Vorlage im Hintergrund
-            if (state.showGuide) {
-                const char = GURMUKHI_CHARS[state.traceIndex].char;
-                ctx.fillStyle = "rgba(30, 27, 75, 0.12)";
-                ctx.font = `700 ${Math.floor(w * 0.62)}px "Noto Sans Gurmukhi", sans-serif`;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(char, w / 2, h * 0.54);
-            }
-
-            // Gezeichnete Striche
-            ctx.strokeStyle = "#1E1B4B";
-            ctx.lineWidth = Math.max(8, w * 0.032);
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-
-            state.strokes.forEach((stroke) => {
-                if (stroke.length < 2) return;
-                ctx.beginPath();
-                ctx.moveTo(stroke[0].x * w, stroke[0].y * h);
-                for (let i = 1; i < stroke.length; i++) {
-                    ctx.lineTo(stroke[i].x * w, stroke[i].y * h);
-                }
-                ctx.stroke();
-            });
-        }
-
-        // =========================================================================
-        // 7. MODUL 4: SHADOWING & EIGENAUFNAHME (MediaRecorder)
-        // =========================================================================
-        function renderDialogue() {
-            const dialogue = DIALOGUES[state.dialogueIdx];
-            const container = document.getElementById("dialogue-lines");
-            container.innerHTML = "";
-
-            dialogue.lines.forEach((line, idx) => {
-                const recKey = `${state.dialogueIdx}-${idx}`;
-                const hasRecording = Boolean(state.recordings[recKey]);
-                const isRecordingThis = state.recordingKey === recKey;
-
-                const row = document.createElement("div");
-                row.className = "bg-white p-5 rounded-2xl border border-amber-200 shadow-sm space-y-3";
-
-                let textHtml = "";
-                if (state.subtitleMode === "de") {
-                    textHtml = `
-                        <div class="font-gurmukhi text-2xl font-bold text-indigoDeep-900">${line.pa}</div>
-                        <div class="text-sm text-slate-500">${line.translit}</div>
-                        <div class="text-sm font-medium text-indigoDeep-800 bg-amber-50 px-3 py-1.5 rounded-lg inline-block">${line.de}</div>
-                    `;
-                } else if (state.subtitleMode === "pa") {
-                    textHtml = `
-                        <div class="font-gurmukhi text-2xl font-bold text-indigoDeep-900">${line.pa}</div>
-                        <div class="text-xs text-slate-400 italic">Deutsche Übersetzung ausgeblendet (Stufe 2)</div>
-                    `;
-                } else {
-                    textHtml = `
-                        <div class="text-sm text-slate-500 italic bg-cream px-4 py-3 rounded-xl border border-amber-100">
-                            🎧 Untertitel ausgeblendet (Stufe 3) – konzentriere dich ganz auf Klang & Sprachmelodie.
-                        </div>
-                    `;
-                }
-
-                row.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-saffron-700">${line.speaker} · Zeile ${idx + 1}</span>
-                    </div>
-                    <div class="space-y-1.5">${textHtml}</div>
-                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-100">
-                        <button class="dlg-play-btn bg-saffron-500 hover:bg-saffron-600 text-indigoDeep-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" data-text="${line.pa}" data-speed="1.0">
-                            <span>🔊</span> KI (1,0x)
-                        </button>
-                        <button class="dlg-play-btn bg-amber-100 hover:bg-amber-200 text-indigoDeep-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" data-text="${line.pa}" data-speed="0.75">
-                            <span>🐢</span> KI (0,75x)
-                        </button>
-                        <button class="dlg-rec-btn ${isRecordingThis ? "bg-rose-600 text-white animate-pulse" : "bg-indigoDeep-900 hover:bg-indigoDeep-800 text-white"} font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" data-key="${recKey}">
-                            <span>${isRecordingThis ? "⏹️" : "🎙️"}</span> ${isRecordingThis ? "Stopp" : "Selbst aufnehmen"}
-                        </button>
-                        ${hasRecording ? `
-                            <button class="dlg-play-rec bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" data-key="${recKey}">
-                                <span>▶️</span> Meine Aufnahme
-                            </button>
-                        ` : ""}
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-
-            // KI-Audio Buttons
-            container.querySelectorAll(".dlg-play-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    speakPunjabi(btn.dataset.text, { speed: parseFloat(btn.dataset.speed), button: btn });
-                });
-            });
-
-            // Aufnahme-Buttons
-            container.querySelectorAll(".dlg-rec-btn").forEach((btn) => {
-                btn.addEventListener("click", () => toggleRecording(btn.dataset.key));
-            });
-
-            // Eigene Aufnahme abspielen
-            container.querySelectorAll(".dlg-play-rec").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const url = state.recordings[btn.dataset.key];
-                    if (url) {
-                        new Audio(url).play();
-                    }
-                });
-            });
-        }
-
-        async function toggleRecording(recKey) {
-            // Laufende Aufnahme beenden
-            if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
-                state.mediaRecorder.stop();
-                return;
-            }
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showToast("Mikrofonaufnahme wird in diesem Browser leider nicht unterstützt.", "error");
-                return;
-            }
-
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const recorder = new MediaRecorder(stream);
-                state.recordingChunks = [];
-                state.recordingKey = recKey;
-                state.mediaRecorder = recorder;
-
-                recorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) state.recordingChunks.push(e.data);
-                };
-
-                recorder.onstop = () => {
-                    const blob = new Blob(state.recordingChunks, { type: "audio/webm" });
-                    state.recordings[recKey] = URL.createObjectURL(blob);
-                    stream.getTracks().forEach(t => t.stop());
-                    state.recordingKey = null;
-                    state.mediaRecorder = null;
-                    renderDialogue();
-                    showToast("Aufnahme gespeichert! Du kannst sie jetzt direkt vergleichen.", "success");
-                };
-
-                recorder.start();
-                renderDialogue();
-            } catch {
-                showToast("Mikrofon-Zugriff wurde verweigert oder kein Mikrofon gefunden.", "error");
-            }
-        }
-
-        // =========================================================================
-        // 8. INITIALISIERUNG & EVENT-LISTENER
-        // =========================================================================
-        document.addEventListener("DOMContentLoaded", () => {
-            loadSRSProgress();
-
-            // Stimmen-Auswahl
-            document.getElementById("voice-select").addEventListener("change", (e) => {
-                state.voice = e.target.value;
-                showToast(`KI-Stimme gewechselt zu „${state.voice}“`, "info");
-            });
-
-            // Globales Tempo (0.75x / 1.0x)
-            document.querySelectorAll(".speed-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    state.playbackRate = parseFloat(btn.dataset.speed);
-                    document.querySelectorAll(".speed-btn").forEach(b => {
-                        b.classList.remove("bg-saffron-500", "text-indigoDeep-900", "shadow-sm");
-                        b.classList.add("text-indigo-200");
-                    });
-                    btn.classList.add("bg-saffron-500", "text-indigoDeep-900", "shadow-sm");
-                    btn.classList.remove("text-indigo-200");
-                });
-            });
-
-            // Schnelltest-Panel umschalten
-            const toggleTest = () => document.getElementById("audio-test-panel").classList.toggle("hidden");
-            document.getElementById("toggle-test-desktop").addEventListener("click", toggleTest);
-            document.getElementById("toggle-test-mobile").addEventListener("click", toggleTest);
-
-            document.getElementById("fallback-toggle").addEventListener("change", (e) => {
-                state.useFallback = e.target.checked;
-            });
-
-            document.getElementById("test-play-btn").addEventListener("click", (e) => {
-                const text = document.getElementById("test-input").value;
-                speakPunjabi(text, { button: e.currentTarget });
-            });
-
-            document.querySelectorAll(".quick-sample").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const input = document.getElementById("test-input");
-                    input.value = btn.dataset.text;
-                    speakPunjabi(btn.dataset.text);
-                });
-            });
-
-            // Tab-Navigation
-            document.querySelectorAll(".tab-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const target = btn.dataset.tab;
-                    state.activeTab = target;
-
-                    document.querySelectorAll(".tab-btn").forEach(b => {
-                        b.classList.remove("bg-saffron-100", "text-indigoDeep-900", "border-saffron-500/40");
-                        b.classList.add("text-slate-600", "border-transparent");
-                    });
-                    btn.classList.add("bg-saffron-100", "text-indigoDeep-900", "border-saffron-500/40");
-                    btn.classList.remove("text-slate-600", "border-transparent");
-
-                    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-                    document.getElementById(`tab-${target}`).classList.remove("hidden");
-
-                    if (target === "tracing" && canvas && canvas._resize) {
-                        setTimeout(() => canvas._resize(), 30);
-                    }
-                });
-            });
-
-            // Modul 1: Minimalpaare Modus-Wechsel
-            const mpCompareBtn = document.getElementById("mp-mode-compare");
-            const mpQuizBtn = document.getElementById("mp-mode-quiz");
-            mpCompareBtn.addEventListener("click", () => {
-                mpCompareBtn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigoDeep-900 text-white shadow-sm transition";
-                mpQuizBtn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-indigoDeep-900 transition";
-                document.getElementById("mp-compare-view").classList.remove("hidden");
-                document.getElementById("mp-quiz-view").classList.add("hidden");
-            });
-            mpQuizBtn.addEventListener("click", () => {
-                mpQuizBtn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigoDeep-900 text-white shadow-sm transition";
-                mpCompareBtn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-indigoDeep-900 transition";
-                document.getElementById("mp-compare-view").classList.add("hidden");
-                document.getElementById("mp-quiz-view").classList.remove("hidden");
-                if (!state.quizCurrentPair) startQuizRound();
-            });
-
-            document.getElementById("quiz-play-btn").addEventListener("click", (e) => {
-                if (!state.quizCurrentPair) return;
-                const word = state.quizCurrentPair.words[state.quizTargetIdx];
-                speakPunjabi(word.pa, { button: e.currentTarget });
-            });
-            document.getElementById("quiz-play-slow").addEventListener("click", () => {
-                if (!state.quizCurrentPair) return;
-                speakPunjabi(state.quizCurrentPair.words[state.quizTargetIdx].pa, { speed: 0.75 });
-            });
-            document.getElementById("quiz-switch-voice").addEventListener("click", () => {
-                if (!state.quizCurrentPair) return;
-                const voices = ["Kore", "Puck", "Aoede"].filter(v => v !== state.voice);
-                const alt = voices[Math.floor(Math.random() * voices.length)];
-                speakPunjabi(state.quizCurrentPair.words[state.quizTargetIdx].pa, { voice: alt });
-            });
-            document.getElementById("quiz-next-btn").addEventListener("click", startQuizRound);
-
-            // Modul 2: Satzkarten Events
-            document.querySelectorAll(".fade-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    state.fcFade = btn.dataset.fade;
-                    document.querySelectorAll(".fade-btn").forEach(b => {
-                        b.classList.remove("bg-indigoDeep-900", "text-white");
-                        b.classList.add("text-slate-600");
-                    });
-                    btn.classList.add("bg-indigoDeep-900", "text-white");
-                    btn.classList.remove("text-slate-600");
-                    applyTranslitFade();
-                });
-            });
-
-            document.getElementById("fc-play-normal").addEventListener("click", (e) => {
-                speakPunjabi(FLASHCARDS[state.fcIndex].pa, { speed: 1.0, button: e.currentTarget });
-            });
-            document.getElementById("fc-play-slow").addEventListener("click", (e) => {
-                speakPunjabi(FLASHCARDS[state.fcIndex].pa, { speed: 0.75, button: e.currentTarget });
-            });
-            document.getElementById("fc-reveal-btn").addEventListener("click", () => {
-                document.getElementById("fc-answer-area").classList.remove("hidden");
-                document.getElementById("fc-reveal-wrap").classList.add("hidden");
-                document.getElementById("fc-rating-wrap").classList.remove("hidden");
-            });
-            document.querySelectorAll(".srs-rate-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const card = FLASHCARDS[state.fcIndex];
-                    state.srsProgress[card.id] = { rating: btn.dataset.rating, updatedAt: Date.now() };
-                    saveSRSProgress();
-                    state.fcIndex = (state.fcIndex + 1) % FLASHCARDS.length;
-                    renderFlashcard();
-                });
-            });
-
-            // Modul 3: Gurmukhi Tracing Events
-            document.getElementById("trace-clear-btn").addEventListener("click", () => {
-                state.strokes = [];
-                redrawCanvas();
-            });
-            document.getElementById("trace-guide-toggle").addEventListener("change", (e) => {
-                state.showGuide = e.target.checked;
-                redrawCanvas();
-            });
-            document.getElementById("trace-play-char").addEventListener("click", (e) => {
-                const item = GURMUKHI_CHARS[state.traceIndex];
-                speakPunjabi(item.char, { button: e.currentTarget });
-            });
-            document.getElementById("trace-play-example").addEventListener("click", (e) => {
-                const item = GURMUKHI_CHARS[state.traceIndex];
-                speakPunjabi(item.examplePa, { button: e.currentTarget });
-            });
-
-            // Modul 4: Shadowing Events
-            document.querySelectorAll(".sub-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    state.subtitleMode = btn.dataset.sub;
-                    document.querySelectorAll(".sub-btn").forEach(b => {
-                        b.classList.remove("bg-indigoDeep-900", "text-white");
-                        b.classList.add("text-slate-600");
-                    });
-                    btn.classList.add("bg-indigoDeep-900", "text-white");
-                    btn.classList.remove("text-slate-600");
-                    renderDialogue();
-                });
-            });
-
-            document.querySelectorAll(".dialogue-select-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    state.dialogueIdx = parseInt(btn.dataset.dialogue, 10);
-                    document.querySelectorAll(".dialogue-select-btn").forEach(b => {
-                        b.className = "dialogue-select-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-amber-200 hover:bg-amber-50 transition";
-                    });
-                    btn.className = "dialogue-select-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigoDeep-900 text-white shadow-sm transition";
-                    renderDialogue();
-                });
-            });
-
-            // Erstes Rendering aller Module
-            renderMinimalPairsCompare();
-            renderFlashcard();
-            initTracingModule();
-            updateTracingInfo();
-            setupCanvas();
-            renderDialogue();
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
         });
-    </script>
+      }
+
+      function getCachedAudio(key) {
+        return new Promise((resolve) => {
+          if (memoryAudioCache.has(key)) return resolve(memoryAudioCache.get(key));
+          if (!audioDb) return resolve(null);
+          try {
+            const tx = audioDb.transaction('audios', 'readonly');
+            const req = tx.objectStore('audios').get(key);
+            req.onsuccess = () => {
+              const rec = req.result;
+              if (rec?.blob) {
+                memoryAudioCache.set(key, rec.blob);
+                resolve(rec.blob);
+              } else resolve(null);
+            };
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function setCachedAudio(key, blob) {
+        memoryAudioCache.set(key, blob);
+        if (!audioDb) { refreshCacheCount(); return; }
+        try {
+          const tx = audioDb.transaction('audios', 'readwrite');
+          tx.objectStore('audios').put({ key, blob, createdAt: Date.now() });
+          tx.oncomplete = refreshCacheCount;
+        } catch {
+          refreshCacheCount();
+        }
+      }
+
+      function refreshCacheCount() {
+        const badge = document.getElementById('cacheCountBadge');
+        if (!badge) return;
+        if (!audioDb) {
+          badge.textContent = `${memoryAudioCache.size} Audios (RAM)`;
+          return;
+        }
+        try {
+          const tx = audioDb.transaction('audios', 'readonly');
+          const req = tx.objectStore('audios').count();
+          req.onsuccess = () => { badge.textContent = `${req.result} Audios gespeichert`; };
+        } catch {
+          badge.textContent = `${memoryAudioCache.size} Audios (RAM)`;
+        }
+      }
+
+      window.clearAudioCache = function () {
+        memoryAudioCache.clear();
+        if (audioDb) {
+          try {
+            const tx = audioDb.transaction('audios', 'readwrite');
+            tx.objectStore('audios').clear();
+            tx.oncomplete = () => { refreshCacheCount(); showToast('Audio-Cache geleert.'); };
+            return;
+          } catch {}
+        }
+        refreshCacheCount();
+        showToast('Audio-Cache geleert.');
+      };
+
+      function base64ToUint8Array(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function pcm16ToWavBlob(pcmBytes, sampleRate = 24000) {
+        const buffer = new ArrayBuffer(44 + pcmBytes.length);
+        const view = new DataView(buffer);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcmBytes.length, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcmBytes.length, true);
+        new Uint8Array(buffer, 44).set(pcmBytes);
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      let currentAudioEl = null;
+
+      async function playBlob(blob, rate) {
+        if (currentAudioEl) {
+          currentAudioEl.pause();
+          currentAudioEl = null;
+        }
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.playbackRate = rate || state.profile.speed || 1.0;
+        currentAudioEl = audio;
+        return new Promise((resolve) => {
+          audio.onended = () => { URL.revokeObjectURL(url); resolve(true); };
+          audio.onerror = () => { URL.revokeObjectURL(url); resolve(false); };
+          audio.play().catch(() => { URL.revokeObjectURL(url); resolve(false); });
+        });
+      }
+
+      window.speakPunjabi = async function (text, opts = {}) {
+        const clean = String(text || '').trim();
+        if (!clean) return false;
+        const voice = opts.voice || state.profile.voice || 'Kore';
+        const speed = opts.speed || state.profile.speed || 1.0;
+        const cacheKey = `${clean}|${voice}`;
+
+        const cached = await getCachedAudio(cacheKey);
+        if (cached) {
+          return playBlob(cached, speed);
+        }
+
+        try {
+          const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent';
+          const payload = {
+            contents: [{
+              parts: [{
+                text: `Sprich ausschließlich diesen Punjabi-Text natürlich, deutlich und mit korrekter Punjabi-Tonhöhe und Aussprache aus (keine Einleitung, keine Übersetzung): ${clean}`
+              }]
+            }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: voice }
+                }
+              }
+            }
+          };
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find((p) => p?.inlineData?.data);
+          if (!part) throw new Error('Keine Audiodaten erhalten');
+
+          const mime = String(part.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000');
+          const rawBytes = base64ToUint8Array(part.inlineData.data);
+          let blob;
+          if (mime.toLowerCase().includes('l16') || mime.toLowerCase().includes('pcm')) {
+            const rateMatch = mime.match(/rate=(\d+)/i);
+            const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            blob = pcm16ToWavBlob(rawBytes, sr);
+          } else {
+            blob = new Blob([rawBytes], { type: mime });
+          }
+
+          setCachedAudio(cacheKey, blob);
+          return playBlob(blob, speed);
+        } catch (err) {
+          // Graceful browser fallback if running offline via file://
+          if ('speechSynthesis' in window) {
+            try {
+              const utt = new SpeechSynthesisUtterance(clean);
+              utt.lang = 'pa-IN';
+              utt.rate = speed;
+              window.speechSynthesis.cancel();
+              window.speechSynthesis.speak(utt);
+            } catch {}
+          }
+          showToast('KI-Stimme benötigt Vercel (/api/gemini). Fallback genutzt.');
+          return false;
+        }
+      };
+
+      async function callGeminiText(prompt, expectJson = false, extraParts = []) {
+        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+        const parts = [{ text: prompt }, ...extraParts];
+        const payload = {
+          contents: [{ parts }],
+          generationConfig: expectJson ? { responseMimeType: 'application/json', temperature: 0.3 } : { temperature: 0.4 }
+        };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || data?.error || `HTTP ${res.status}`);
+        }
+        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') || '';
+        return text.trim();
+      }
+
+      // ============================================================
+      // NAVIGATION & PROFILE
+      // ============================================================
+      function switchView(viewId) {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === viewId));
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewId}`));
+        if (viewId === 'radar') renderRadar();
+        if (viewId === 'sentences') renderCustomDeck();
+      }
+      window.switchView = switchView;
+
+      document.getElementById('mainNav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (btn) switchView(btn.dataset.view);
+      });
+
+      function bindSubtabs(attr, prefix) {
+        document.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute(`data-${attr}`);
+            document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.classList.toggle('active', b === btn));
+            document.querySelectorAll(`[id^="${prefix}-"]`).forEach((el) => {
+              el.style.display = el.id === `${prefix}-${val}` ? 'block' : 'none';
+            });
+            if (val === 'quiz') nextGurmukhiQuiz();
+            if (val === 'puzzle') loadNextPuzzle();
+            if (val === 'custom') renderCustomDeck();
+          });
+        });
+      }
+      bindSubtabs('gsub', 'gsub');
+      bindSubtabs('ssub', 'ssub');
+      bindSubtabs('msub', 'msub');
+      bindSubtabs('lsub', 'lsub');
+
+      document.getElementById('voiceSelect').addEventListener('change', (e) => {
+        state.profile.voice = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('speedBtn').addEventListener('click', () => {
+        state.profile.speed = state.profile.speed === 1.0 ? 0.75 : 1.0;
+        saveState();
+      });
+
+      window.setGender = function (g) {
+        state.profile.gender = g;
+        saveState();
+        renderSentenceCard();
+        showToast(g === 'male' ? 'Profil auf Männlich (-da) gestellt.' : 'Profil auf Weiblich (-di) gestellt.');
+      };
+
+      window.setTranslitMode = function (m) {
+        state.profile.translitMode = m;
+        saveState();
+        renderSentenceCard();
+      };
+
+      // Quick TTS Modal
+      document.getElementById('quickTtsBtn').addEventListener('click', () => {
+        document.getElementById('quickTtsModal').classList.add('open');
+      });
+      window.closeQuickTts = () => document.getElementById('quickTtsModal').classList.remove('open');
+      window.runQuickTts = (speed) => {
+        const val = document.getElementById('quickTtsInput').value.trim();
+        if (val) speakPunjabi(val, { speed });
+      };
+
+      // ============================================================
+      // DASHBOARD
+      // ============================================================
+      function updateHeaderAndDashboard() {
+        document.getElementById('streakBadge').textContent = `🔥 ${state.streak.count} ${state.streak.count === 1 ? 'Tag' : 'Tage'}`;
+        document.getElementById('voiceSelect').value = state.profile.voice;
+        document.getElementById('speedBtn').textContent = `Tempo: ${state.profile.speed === 0.75 ? '0,75x' : '1,0x'}`;
+
+        document.getElementById('genderMaleBtn').classList.toggle('btn-primary', state.profile.gender === 'male');
+        document.getElementById('genderFemaleBtn').classList.toggle('btn-primary', state.profile.gender === 'female');
+        document.getElementById('trAlwaysBtn').classList.toggle('btn-primary', state.profile.translitMode === 'always');
+        document.getElementById('trHintBtn').classList.toggle('btn-primary', state.profile.translitMode === 'hint');
+        document.getElementById('trAdaptiveBtn').classList.toggle('btn-primary', state.profile.translitMode === 'adaptive');
+
+        // Track A progress (SRS reviewed + custom words)
+        const reviewedSentences = Object.keys(state.srs).length;
+        const trackAPct = Math.min(100, Math.round((reviewedSentences / D.SENTENCE_CARDS.length) * 100));
+        document.getElementById('trackAText').textContent = `${trackAPct} % (${reviewedSentences}/${D.SENTENCE_CARDS.length} Sätze)`;
+        document.getElementById('trackABar').style.width = `${trackAPct}%`;
+
+        // Track B progress (Gurmukhi chars)
+        const totalChars = D.GURMUKHI_STAGES.reduce((acc, s) => acc + s.chars.length, 0);
+        const learnedCount = state.learnedChars.length;
+        const trackBPct = Math.min(100, Math.round((learnedCount / totalChars) * 100));
+        document.getElementById('trackBText').textContent = `${learnedCount} / ${totalChars} Zeichen (${state.completedStages.length}/7 Stufen)`;
+        document.getElementById('trackBBar').style.width = `${trackBPct}%`;
+
+        document.getElementById('customCountSpan').textContent = state.customCards.length;
+
+        // Daily plan
+        const nextStage = D.GURMUKHI_STAGES.find((s) => !state.completedStages.includes(s.id)) || D.GURMUKHI_STAGES[0];
+        const items = [
+          {
+            key: 'gurmukhi',
+            title: `1. Gurmukhi-Etappe (3 Min.)`,
+            desc: `${nextStage.title} – Zeichen anhören & nachzeichnen`,
+            action: () => { currentStageIdx = nextStage.id - 1; renderGurmukhiStage(); switchView('gurmukhi'); }
+          },
+          {
+            key: 'sentences',
+            title: `2. Sätze & SOV-Puzzle (4 Min.)`,
+            desc: `3 Satzkarten im Röntgenblick durchgehen & 1 Puzzle lösen`,
+            action: () => { switchView('sentences'); }
+          },
+          {
+            key: 'listening',
+            title: `3. Malwai-Ohr & Song-Vibe (3 Min.)`,
+            desc: `Minimalpaare oder 1 Song-Zeile mit dem Decoder zerlegen`,
+            action: () => { switchView('malwai'); }
+          }
+        ];
+
+        const doneCount = items.filter((it) => state.dailyPlan[it.key]).length;
+        document.getElementById('planProgressBadge').textContent = `${doneCount} / 3 erledigt`;
+
+        const list = document.getElementById('dailyPlanList');
+        list.innerHTML = '';
+        items.forEach((it) => {
+          const isDone = !!state.dailyPlan[it.key];
+          const div = document.createElement('div');
+          div.className = `plan-item ${isDone ? 'done' : ''}`;
+          div.innerHTML = `
+            <div>
+              <strong>${isDone ? '✅' : '⬜'} ${it.title}</strong>
+              <div class="muted" style="font-size:12.5px">${it.desc}</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm ${isDone ? '' : 'btn-primary'}" data-go="${it.key}">Starten</button>
+              <button class="btn btn-sm" data-toggle="${it.key}">${isDone ? 'Rückgängig' : '✓'}</button>
+            </div>
+          `;
+          div.querySelector(`[data-go="${it.key}"]`).addEventListener('click', it.action);
+          div.querySelector(`[data-toggle="${it.key}"]`).addEventListener('click', () => {
+            state.dailyPlan[it.key] = !state.dailyPlan[it.key];
+            saveState();
+          });
+          list.appendChild(div);
+        });
+      }
+
+      // ============================================================
+      // 2. GURMUKHI 7-STUFEN-BAUKASTEN & CANVAS & VOKAL-LABOR
+      // ============================================================
+      let currentStageIdx = 0;
+      let currentCharIdx = 0;
+      let showWatermark = true;
+
+      function renderGurmukhiStage() {
+        const sel = document.getElementById('stageSelector');
+        sel.innerHTML = '';
+        D.GURMUKHI_STAGES.forEach((st, idx) => {
+          const done = state.completedStages.includes(st.id);
+          const b = document.createElement('button');
+          b.className = `btn btn-sm ${idx === currentStageIdx ? 'btn-primary' : (done ? 'btn-green' : '')}`;
+          b.textContent = `${done ? '✓ ' : ''}Stufe ${st.id}`;
+          b.onclick = () => { currentStageIdx = idx; currentCharIdx = 0; renderGurmukhiStage(); };
+          sel.appendChild(b);
+        });
+
+        const st = D.GURMUKHI_STAGES[currentStageIdx];
+        document.getElementById('stageTitle').textContent = st.title;
+        document.getElementById('stageSubtitle').textContent = st.subtitle;
+        document.getElementById('stageGroupInfo').textContent = st.groupInfo;
+        const stDone = state.completedStages.includes(st.id);
+        const stBtn = document.getElementById('stageCompleteBtn');
+        stBtn.textContent = stDone ? '✓ Stufe erledigt' : '✓ Stufe abhaken';
+
+        const grid = document.getElementById('stageCharGrid');
+        grid.innerHTML = '';
+        st.chars.forEach((c, idx) => {
+          const tile = document.createElement('button');
+          const isLearned = state.learnedChars.includes(c.char);
+          tile.className = `char-tile ${idx === currentCharIdx ? 'active' : ''} ${isLearned ? 'learned' : ''}`;
+          tile.innerHTML = `<span class="char-glyph gurmukhi">${c.char}</span><span class="char-latin">${c.latin}</span>`;
+          tile.onclick = () => { currentCharIdx = idx; renderActiveChar(); renderGurmukhiStage(); };
+          grid.appendChild(tile);
+        });
+
+        const wordsEl = document.getElementById('stageWords');
+        wordsEl.innerHTML = '';
+        st.words.forEach((w) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-sm';
+          btn.innerHTML = `<span class="gurmukhi" style="font-size:16px">${w.pa}</span> (${w.latin}) = ${w.de} 🔊`;
+          btn.onclick = () => speakPunjabi(w.pa);
+          wordsEl.appendChild(btn);
+        });
+
+        renderActiveChar();
+      }
+
+      function renderActiveChar() {
+        const st = D.GURMUKHI_STAGES[currentStageIdx];
+        const c = st.chars[currentCharIdx] || st.chars[0];
+        document.getElementById('activeCharName').textContent = `${c.name} (${c.latin})`;
+        document.getElementById('bigGlyph').textContent = c.char;
+        document.getElementById('charMouth').textContent = c.mouth;
+        document.getElementById('charMnemonic').textContent = c.mnemonic;
+        document.getElementById('canvasWatermark').textContent = showWatermark ? c.char : '';
+
+        let badges = '';
+        if (c.tone === '↘') badges += `<span class="badge badge-amber">↘ Tiefton</span> `;
+        if (c.tone === '↗') badges += `<span class="badge badge-blue">↗ Hochton</span> `;
+        if (c.aspirated) badges += `<span class="badge badge-red">💨 Luftstoß</span>`;
+        document.getElementById('activeCharBadges').innerHTML = badges;
+
+        document.getElementById('playCharBtn').onclick = () => speakPunjabi(c.char);
+        const isLearned = state.learnedChars.includes(c.char);
+        const markBtn = document.getElementById('markCharBtn');
+        markBtn.textContent = isLearned ? '✓ Gelernt' : '+ Als gelernt markieren';
+        markBtn.className = `btn btn-sm ${isLearned ? 'btn-green' : ''}`;
+        markBtn.onclick = () => {
+          if (isLearned) state.learnedChars = state.learnedChars.filter((x) => x !== c.char);
+          else state.learnedChars.push(c.char);
+          state.dailyPlan.gurmukhi = true;
+          saveState();
+          renderGurmukhiStage();
+        };
+        clearCanvas();
+      }
+
+      window.toggleStageComplete = function () {
+        const st = D.GURMUKHI_STAGES[currentStageIdx];
+        if (state.completedStages.includes(st.id)) {
+          state.completedStages = state.completedStages.filter((x) => x !== st.id);
+        } else {
+          state.completedStages.push(st.id);
+          st.chars.forEach((c) => {
+            if (!state.learnedChars.includes(c.char)) state.learnedChars.push(c.char);
+          });
+          state.dailyPlan.gurmukhi = true;
+          showToast(`Stark! ${st.title} abgeschlossen.`);
+        }
+        saveState();
+        renderGurmukhiStage();
+      };
+
+      // Tracing Canvas
+      const canvas = document.getElementById('traceCanvas');
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#fbbf24';
+
+      function getCanvasPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height)
+        };
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const p = getCanvasPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getCanvasPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      canvas.addEventListener('pointerup', () => { drawing = false; });
+      window.clearCanvas = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+      window.toggleWatermark = () => {
+        showWatermark = !showWatermark;
+        renderActiveChar();
+      };
+
+      // Vokal-Labor (Muharni-Mixer)
+      let muharniCons = D.MUHARNI_CONSONANTS[0];
+      let muharniMatra = D.LAGA_MATRA[1];
+
+      function renderVokalLabor() {
+        const cWrap = document.getElementById('muharniConsonants');
+        cWrap.innerHTML = '';
+        D.MUHARNI_CONSONANTS.forEach((c) => {
+          const b = document.createElement('button');
+          b.className = `btn btn-sm gurmukhi ${c.char === muharniCons.char ? 'btn-primary' : ''}`;
+          b.style.fontSize = '18px';
+          b.textContent = c.char;
+          b.onclick = () => { muharniCons = c; renderVokalLabor(); playMuharni(); };
+          cWrap.appendChild(b);
+        });
+
+        const mWrap = document.getElementById('matraButtons');
+        mWrap.innerHTML = '';
+        D.LAGA_MATRA.forEach((m) => {
+          const b = document.createElement('button');
+          b.className = `btn ${m.id === muharniMatra.id ? 'btn-primary' : ''}`;
+          b.style.textAlign = 'left';
+          b.innerHTML = `<strong><span class="gurmukhi" style="font-size:18px">${muharniCons.char}${m.mark}</span> ${m.name}</strong><div style="font-size:11.5px;opacity:0.8">${m.pos} • +${m.latinSuffix}</div>`;
+          b.onclick = () => { muharniMatra = m; renderVokalLabor(); playMuharni(); };
+          mWrap.appendChild(b);
+        });
+
+        document.getElementById('muharniSyllable').textContent = `${muharniCons.char}${muharniMatra.mark}`;
+        document.getElementById('muharniLatin').textContent = `${muharniCons.latin}${muharniMatra.latinSuffix}`;
+        document.getElementById('muharniRule').textContent = `${muharniMatra.name} (${muharniMatra.pos}): ${muharniMatra.de}`;
+      }
+      window.playMuharni = () => speakPunjabi(`${muharniCons.char}${muharniMatra.mark}`);
+
+      // Gurmukhi Stage Quiz
+      let gQuizTarget = null;
+      let gQuizCorrect = 0;
+      let gQuizTotal = 0;
+
+      function nextGurmukhiQuiz() {
+        const pool = D.GURMUKHI_STAGES[currentStageIdx].chars;
+        gQuizTarget = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById('gQuizGlyph').textContent = gQuizTarget.char;
+        document.getElementById('gQuizFeedback').textContent = '';
+        const options = [gQuizTarget];
+        const allChars = D.GURMUKHI_STAGES.flatMap((s) => s.chars);
+        while (options.length < 4) {
+          const cand = allChars[Math.floor(Math.random() * allChars.length)];
+          if (!options.some((o) => o.latin === cand.latin)) options.push(cand);
+        }
+        options.sort(() => Math.random() - 0.5);
+        const wrap = document.getElementById('gQuizOptions');
+        wrap.innerHTML = '';
+        options.forEach((opt) => {
+          const b = document.createElement('button');
+          b.className = 'btn';
+          b.innerHTML = `<strong>${opt.latin}</strong> <span class="muted">(${opt.name})</span>`;
+          b.onclick = () => {
+            gQuizTotal++;
+            if (opt.char === gQuizTarget.char) {
+              gQuizCorrect++;
+              document.getElementById('gQuizFeedback').style.color = 'var(--green)';
+              document.getElementById('gQuizFeedback').textContent = `✅ Richtig! ${gQuizTarget.char} = ${gQuizTarget.latin}`;
+              speakPunjabi(gQuizTarget.char);
+              setTimeout(nextGurmukhiQuiz, 900);
+            } else {
+              document.getElementById('gQuizFeedback').style.color = 'var(--red)';
+              document.getElementById('gQuizFeedback').textContent = `❌ Knapp daneben! ${gQuizTarget.char} ist "${gQuizTarget.latin}" (${gQuizTarget.mnemonic})`;
+              recordMistake(`Zeichen ${gQuizTarget.char} (${gQuizTarget.latin})`);
+            }
+            document.getElementById('gQuizScore').textContent = `Punkte: ${gQuizCorrect} / ${gQuizTotal}`;
+          };
+          wrap.appendChild(b);
+        });
+      }
+      window.playGQuizSound = () => { if (gQuizTarget) speakPunjabi(gQuizTarget.char); };
+
+      // ============================================================
+      // 3. SAETZE, ROENTGENBLICK, SOV-PUZZLE & CUSTOM DECK
+      // ============================================================
+      let activeSentenceCat = 'Alle';
+      let currentSentenceIdx = 0;
+
+      function getFilteredSentences() {
+        const all = [...D.SENTENCE_CARDS, ...state.customCards];
+        if (activeSentenceCat === 'Alle') return all;
+        return all.filter((s) => s.category === activeSentenceCat);
+      }
+
+      function getGenderText(item, field) {
+        if (state.profile.gender === 'female') {
+          if (field === 'pa' && item.paFemale) return item.paFemale;
+          if (field === 'latin' && item.latinFemale) return item.latinFemale;
+        }
+        return item[field] || '';
+      }
+
+      function shouldShowWordLatin(paWord) {
+        if (state.profile.translitMode === 'always') return true;
+        if (state.profile.translitMode === 'hint') return false;
+        // Adaptive: hide if user learned >= 70% of Gurmukhi chars in this word
+        const letters = [...paWord].filter((ch) => /[\u0A00-\u0A7F]/.test(ch));
+        if (letters.length === 0) return true;
+        const known = letters.filter((ch) => state.learnedChars.includes(ch)).length;
+        return (known / letters.length) < 0.7;
+      }
+
+      function renderSentenceFilters() {
+        const cats = ['Alle', 'Überlebens-Punjabi', 'Familie & Alltag', 'Essen & Unterwegs', 'Malwai & Song-Vibe'];
+        if (state.customCards.length > 0) cats.push('Mein Song-Deck');
+        const wrap = document.getElementById('sentenceCatFilters');
+        wrap.innerHTML = '';
+        cats.forEach((cat) => {
+          const b = document.createElement('button');
+          b.className = `btn btn-sm ${cat === activeSentenceCat ? 'btn-primary' : ''}`;
+          b.textContent = cat;
+          b.onclick = () => { activeSentenceCat = cat; currentSentenceIdx = 0; renderSentenceFilters(); renderSentenceCard(); };
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderSentenceCard() {
+        const list = getFilteredSentences();
+        if (list.length === 0) return;
+        if (currentSentenceIdx >= list.length) currentSentenceIdx = 0;
+        const card = list[currentSentenceIdx];
+
+        document.getElementById('srsCounterBadge').textContent = `Karte ${currentSentenceIdx + 1} / ${list.length}`;
+        document.getElementById('srsCardCat').textContent = card.category;
+        document.getElementById('srsAnswerArea').style.display = 'none';
+        document.getElementById('revealSrsBtn').style.display = 'inline-block';
+        document.getElementById('xrayWordDetail').style.display = 'none';
+        document.getElementById('whyAiBox').style.display = 'none';
+
+        document.getElementById('srsDeText').textContent = card.de;
+        document.getElementById('srsFullLatin').textContent = `Lautschrift: ${getGenderText(card, 'latin')}`;
+        document.getElementById('srsGrammarNote').textContent = card.grammarNote ? `💡 ${card.grammarNote}` : '';
+
+        const wrap = document.getElementById('xraySentenceWords');
+        wrap.innerHTML = '';
+        const words = card.words || [{ pa: getGenderText(card, 'pa'), latin: getGenderText(card, 'latin'), lit: card.de, role: 'Vokabel' }];
+        words.forEach((w) => {
+          const wPa = getGenderText(w, 'pa');
+          const wLat = getGenderText(w, 'latin');
+          const pill = document.createElement('button');
+          pill.className = 'word-pill';
+          const showLat = shouldShowWordLatin(wPa);
+          pill.innerHTML = `<span class="w-pa gurmukhi">${wPa}</span>${showLat ? `<span class="w-lat">${wLat}</span>` : '<span class="w-lat" style="opacity:0.45">•••</span>'}`;
+          pill.onclick = () => {
+            wrap.querySelectorAll('.word-pill').forEach((p) => p.classList.remove('selected'));
+            pill.classList.add('selected');
+            const detail = document.getElementById('xrayWordDetail');
+            detail.style.display = 'block';
+            detail.innerHTML = `
+              <div class="between">
+                <div>
+                  <strong class="gurmukhi" style="font-size:20px;color:var(--accent-2)">${wPa}</strong>
+                  <span style="margin-left:8px;font-weight:700">(${wLat})</span>
+                </div>
+                <button class="btn btn-sm btn-primary" id="xrayPlayWordBtn">🔊 Wort</button>
+              </div>
+              <div class="mt-1"><strong>Wörtlich:</strong> ${w.lit || '—'}</div>
+              <div class="muted"><strong>Grammatik-Rolle:</strong> ${w.role || 'Wortbaustein'}</div>
+            `;
+            document.getElementById('xrayPlayWordBtn').onclick = () => speakPunjabi(wPa);
+          };
+          wrap.appendChild(pill);
+        });
+      }
+
+      window.playCurrentSentence = () => {
+        const list = getFilteredSentences();
+        const card = list[currentSentenceIdx];
+        if (card) speakPunjabi(getGenderText(card, 'pa'));
+      };
+      window.revealSrsAnswer = () => {
+        document.getElementById('srsAnswerArea').style.display = 'block';
+        document.getElementById('revealSrsBtn').style.display = 'none';
+      };
+      window.nextSentenceCard = () => {
+        const list = getFilteredSentences();
+        currentSentenceIdx = (currentSentenceIdx + 1) % list.length;
+        renderSentenceCard();
+      };
+      window.rateSrs = (quality) => {
+        const list = getFilteredSentences();
+        const card = list[currentSentenceIdx];
+        if (!card) return;
+        const days = quality === 1 ? 0 : quality === 2 ? 1 : quality === 3 ? 3 : 7;
+        state.srs[card.id] = {
+          lastReviewed: Date.now(),
+          due: Date.now() + days * 86400000,
+          quality
+        };
+        state.dailyPlan.sentences = true;
+        saveState();
+        nextSentenceCard();
+      };
+
+      window.askWhyAi = async () => {
+        const list = getFilteredSentences();
+        const card = list[currentSentenceIdx];
+        if (!card) return;
+        const box = document.getElementById('whyAiBox');
+        box.style.display = 'block';
+        box.innerHTML = '🤖 KI-Tutor denkt nach...';
+        try {
+          const prompt = `Du bist ein freundlicher Punjabi-Lehrer für einen deutschen Level-0-Anfänger. Erkläre kurz und glasklar in maximal 3 deutschen Sätzen die Grammatik, Wortstellung (SOV/Postpositionen) oder Malwai-Besonderheit dieses Satzes:\nPunjabi: ${getGenderText(card, 'pa')} (${getGenderText(card, 'latin')})\nDeutsch: ${card.de}`;
+          const answer = await callGeminiText(prompt, false);
+          box.innerHTML = `<strong>🤖 KI-Tutor („Warum ist das so?“):</strong><div class="mt-1">${answer.replace(/\n/g, '<br>')}</div>`;
+        } catch (err) {
+          box.innerHTML = `<span style="color:#fca5a5">KI-Erklärung nicht erreichbar (${err.message}). Auf Vercel mit GEMINI_API_KEY sofort aktiv.</span>`;
+        }
+      };
+
+      // SOV Sentence Puzzle
+      let puzzleCard = null;
+      let puzzlePicked = [];
+      let puzzlePool = [];
+
+      function loadNextPuzzle() {
+        const eligible = D.SENTENCE_CARDS.filter((s) => s.words && s.words.length >= 3);
+        puzzleCard = eligible[Math.floor(Math.random() * eligible.length)];
+        resetCurrentPuzzle();
+      }
+      window.loadNextPuzzle = loadNextPuzzle;
+
+      window.resetCurrentPuzzle = function () {
+        if (!puzzleCard) return;
+        puzzlePicked = [];
+        puzzlePool = puzzleCard.words.map((w, idx) => ({
+          idx,
+          pa: getGenderText(w, 'pa'),
+          latin: getGenderText(w, 'latin')
+        })).sort(() => Math.random() - 0.5);
+        document.getElementById('puzzlePromptDe').textContent = puzzleCard.de;
+        document.getElementById('puzzleHint').textContent = `Tipp: ${puzzleCard.grammarNote}`;
+        document.getElementById('puzzleFeedback').textContent = '';
+        renderPuzzleUI();
+      };
+
+      function renderPuzzleUI() {
+        const target = document.getElementById('puzzleTarget');
+        const bank = document.getElementById('puzzleBank');
+        target.innerHTML = '';
+        bank.innerHTML = '';
+
+        if (puzzlePicked.length === 0) {
+          target.innerHTML = '<span class="muted">Tippe unten die Wortbausteine in der richtigen Reihenfolge an...</span>';
+        }
+        puzzlePicked.forEach((item, pos) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-blue';
+          b.innerHTML = `<span class="gurmukhi" style="font-size:17px">${item.pa}</span> <span style="font-size:12px">(${item.latin})</span>`;
+          b.onclick = () => {
+            puzzlePicked.splice(pos, 1);
+            puzzlePool.push(item);
+            renderPuzzleUI();
+          };
+          target.appendChild(b);
+        });
+
+        puzzlePool.forEach((item, pos) => {
+          const b = document.createElement('button');
+          b.className = 'btn';
+          b.innerHTML = `<span class="gurmukhi" style="font-size:17px">${item.pa}</span> <span class="muted" style="font-size:12px">(${item.latin})</span>`;
+          b.onclick = () => {
+            puzzlePool.splice(pos, 1);
+            puzzlePicked.push(item);
+            renderPuzzleUI();
+          };
+          bank.appendChild(b);
+        });
+      }
+
+      window.checkPuzzle = function () {
+        if (!puzzleCard) return;
+        const expected = puzzleCard.words.map((w) => getGenderText(w, 'pa')).join(' ');
+        const actual = puzzlePicked.map((w) => w.pa).join(' ');
+        const fb = document.getElementById('puzzleFeedback');
+        if (actual === expected) {
+          fb.style.color = 'var(--green)';
+          fb.textContent = '✅ Perfekt gebaut! Genau die richtige Punjabi-Wortstellung.';
+          state.dailyPlan.sentences = true;
+          saveState();
+          speakPunjabi(getGenderText(puzzleCard, 'pa'));
+        } else {
+          fb.style.color = 'var(--red)';
+          fb.textContent = `❌ Noch nicht ganz – denk dran: Das Verb steht im Punjabi immer ganz am Ende!`;
+        }
+      };
+      window.playPuzzleAudio = () => { if (puzzleCard) speakPunjabi(getGenderText(puzzleCard, 'pa')); };
+
+      function addCustomVocabCard(pa, latin, de, note = '') {
+        if (state.customCards.some((c) => c.pa === pa)) {
+          showToast(`"${pa}" ist schon in deinem Deck.`);
+          return;
+        }
+        state.customCards.unshift({
+          id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          category: 'Mein Song-Deck',
+          pa,
+          latin,
+          de,
+          grammarNote: note || 'Aus dem Song-Decoder / Malwai-Wortschatz gespeichert.',
+          words: [{ pa, latin, lit: de, role: 'Persönliche Lernkarte' }]
+        });
+        saveState();
+        renderSentenceFilters();
+        renderCustomDeck();
+        showToast(`"${pa}" in dein SRS-Deck gespeichert!`);
+      }
+      window.addCustomVocabCard = addCustomVocabCard;
+
+      function renderCustomDeck() {
+        const el = document.getElementById('customDeckList');
+        if (state.customCards.length === 0) {
+          el.innerHTML = '<div class="muted">Noch keine eigenen Karten gespeichert. Gehe zu „Malwai &amp; Song-Decoder“ und klicke bei einem Wort auf „+ SRS“.</div>';
+          return;
+        }
+        el.innerHTML = '';
+        state.customCards.forEach((c) => {
+          const row = document.createElement('div');
+          row.className = 'plan-item';
+          row.innerHTML = `
+            <div>
+              <strong class="gurmukhi" style="font-size:20px;color:var(--accent-2)">${c.pa}</strong>
+              <span style="margin-left:8px">(${c.latin})</span> — <strong>${c.de}</strong>
+              <div class="muted" style="font-size:12px">${c.grammarNote || ''}</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm btn-primary">🔊</button>
+              <button class="btn btn-sm btn-danger">✕</button>
+            </div>
+          `;
+          row.querySelector('.btn-primary').onclick = () => speakPunjabi(c.pa);
+          row.querySelector('.btn-danger').onclick = () => {
+            state.customCards = state.customCards.filter((x) => x.id !== c.id);
+            saveState();
+            renderCustomDeck();
+          };
+          el.appendChild(row);
+        });
+      }
+
+      // ============================================================
+      // 4. MALWAI & SONG-DECODER
+      // ============================================================
+      window.fillDecoderPreset = (txt) => {
+        document.getElementById('decoderInput').value = txt;
+      };
+      window.playDecoderInput = () => {
+        const txt = document.getElementById('decoderInput').value.trim();
+        if (txt) speakPunjabi(txt);
+      };
+
+      window.runSongDecoder = async () => {
+        const input = document.getElementById('decoderInput').value.trim();
+        if (!input) { showToast('Bitte zuerst 1–4 Punjabi-Zeilen einfügen.'); return; }
+        const out = document.getElementById('decoderResult');
+        const btn = document.getElementById('decodeBtn');
+        btn.disabled = true;
+        out.innerHTML = '<div class="card-soft">🔍 KI zerlegt deine Song-Zeilen Wort für Wort...</div>';
+
+        const prompt = `Du bist ein Punjabi-Experte (spezialisiert auf Theth Malwai / Punjabi-Hip-Hop) und erklärst einem deutschen Level-0-Anfänger diese 1-4 Punjabi-Zeilen.
+Eingabe:
+${input}
+
+Antworte AUSSCHLIESSLICH als valides JSON-Objekt mit genau diesem Schema:
+{
+  "gurmukhi": "Sauberer Gurmukhi-Text der Eingabe",
+  "transliteration": "Gut lesbare lateinische Lautschrift",
+  "germanTranslation": "Natürliche deutsche Übersetzung",
+  "malwaiNotes": "Knappe Erklärung von Malwai-Slang, Verkürzungen (z. B. aala, ni, 'ch) oder kulturellem Kontext auf Deutsch",
+  "words": [
+    { "pa": "Gurmukhi-Wort", "latin": "Lautschrift", "meaning": "Wörtliche Bedeutung auf Deutsch", "note": "Kurzer Grammatik- oder Slang-Hinweis" }
+  ]
+}`;
+
+        try {
+          const raw = await callGeminiText(prompt, true);
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+          const parsed = JSON.parse(cleaned);
+
+          let wordsHtml = '';
+          (parsed.words || []).forEach((w, idx) => {
+            wordsHtml += `
+              <div class="plan-item">
+                <div>
+                  <strong class="gurmukhi" style="font-size:20px;color:var(--accent-2)">${w.pa || ''}</strong>
+                  <span style="margin-left:6px;font-weight:600">(${w.latin || ''})</span>
+                  — <span>${w.meaning || ''}</span>
+                  <div class="muted" style="font-size:12px">${w.note || ''}</div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-sm" data-dec-play="${idx}">🔊</button>
+                  <button class="btn btn-sm btn-green" data-dec-save="${idx}">+ SRS</button>
+                </div>
+              </div>
+            `;
+          });
+
+          out.innerHTML = `
+            <div class="card-soft">
+              <div class="between">
+                <div>
+                  <div class="gurmukhi" style="font-size:24px;font-weight:700;color:var(--accent-2)">${parsed.gurmukhi || input}</div>
+                  <div style="font-size:15px">${parsed.transliteration || ''}</div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-sm btn-primary" id="decPlay10">🔊 1,0x</button>
+                  <button class="btn btn-sm btn-blue" id="decPlay075">🐢 0,75x</button>
+                </div>
+              </div>
+              <div class="mt-2" style="font-size:16px"><strong>🇩🇪 Übersetzung:</strong> ${parsed.germanTranslation || ''}</div>
+              <div class="xray-box mt-2"><strong>🔥 Malwai-Slang &amp; Kultur-Kontext:</strong><div class="mt-1">${parsed.malwaiNotes || '—'}</div></div>
+              <div class="mt-2"><strong>🔎 Wort-für-Wort-Zerlegung:</strong>${wordsHtml}</div>
+            </div>
+          `;
+
+          document.getElementById('decPlay10').onclick = () => speakPunjabi(parsed.gurmukhi || input, { speed: 1.0 });
+          document.getElementById('decPlay075').onclick = () => speakPunjabi(parsed.gurmukhi || input, { speed: 0.75 });
+          (parsed.words || []).forEach((w, idx) => {
+            const pBtn = out.querySelector(`[data-dec-play="${idx}"]`);
+            const sBtn = out.querySelector(`[data-dec-save="${idx}"]`);
+            if (pBtn) pBtn.onclick = () => speakPunjabi(w.pa || w.latin);
+            if (sBtn) sBtn.onclick = () => addCustomVocabCard(w.pa || w.latin, w.latin || '', w.meaning || '', w.note || '');
+          });
+          state.dailyPlan.listening = true;
+          saveState();
+        } catch (err) {
+          out.innerHTML = `<div class="card-soft" style="color:#fca5a5">Fehler beim KI-Decoder: ${err.message}. Stelle sicher, dass die App auf Vercel mit GEMINI_API_KEY läuft.</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      window.renderMalwaiVocab = function () {
+        const q = (document.getElementById('vocabSearch')?.value || '').trim().toLowerCase();
+        const grid = document.getElementById('malwaiVocabGrid');
+        grid.innerHTML = '';
+        D.MALWAI_VOCAB.filter((v) =>
+          !q || v.pa.includes(q) || v.latin.toLowerCase().includes(q) || v.de.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q)
+        ).forEach((v) => {
+          const card = document.createElement('div');
+          card.className = 'card-soft';
+          card.innerHTML = `
+            <div class="between">
+              <strong class="gurmukhi" style="font-size:24px;color:var(--accent-2)">${v.pa}</strong>
+              <span class="badge badge-amber">${v.tag}</span>
+            </div>
+            <div style="font-weight:700">${v.latin} — ${v.de}</div>
+            <div class="muted mt-1" style="font-size:12px">${v.example}</div>
+            <div class="row mt-2">
+              <button class="btn btn-sm btn-primary">🔊 Anhören</button>
+              <button class="btn btn-sm btn-green">+ SRS</button>
+            </div>
+          `;
+          card.querySelector('.btn-primary').onclick = () => speakPunjabi(v.pa);
+          card.querySelector('.btn-green').onclick = () => addCustomVocabCard(v.pa, v.latin, v.de, v.example);
+          grid.appendChild(card);
+        });
+      };
+
+      function renderCheatsheet() {
+        const body = document.getElementById('cheatsheetBody');
+        body.innerHTML = '';
+        D.MALWAI_CHEATSHEET.forEach((row) => {
+          const tr = document.createElement('tr');
+          const stdPa = row.standard.split(' ')[0];
+          const malPa = row.malwai.split(' ')[0];
+          tr.innerHTML = `
+            <td class="gurmukhi">${row.standard}</td>
+            <td class="gurmukhi" style="color:var(--accent-2);font-weight:700">${row.malwai}</td>
+            <td><strong>${row.de}</strong></td>
+            <td class="muted">${row.tip}</td>
+            <td>
+              <div class="row">
+                <button class="btn btn-sm" title="Standard hören">🔊 Std</button>
+                <button class="btn btn-sm btn-primary" title="Malwai hören">🔊 Malwai</button>
+              </div>
+            </td>
+          `;
+          tr.querySelectorAll('button')[0].onclick = () => speakPunjabi(stdPa);
+          tr.querySelectorAll('button')[1].onclick = () => speakPunjabi(malPa);
+          body.appendChild(tr);
+        });
+      }
+
+      // ============================================================
+      // 5. HOERTRAINING: MINIMALPAARE, DIALOGE, SHADOWING
+      // ============================================================
+      let mpIdx = 0;
+      let mpTargetSide = 'a';
+      let mpCorrect = 0;
+      let mpTotal = 0;
+      const VOICES = ['Kore', 'Puck', 'Aoede'];
+
+      function pickMpVoice() {
+        if (document.getElementById('randomVoiceCheck')?.checked) {
+          return VOICES[Math.floor(Math.random() * VOICES.length)];
+        }
+        return state.profile.voice;
+      }
+
+      function renderMinimalPair() {
+        const mp = D.MINIMAL_PAIRS[mpIdx];
+        mpTargetSide = Math.random() < 0.5 ? 'a' : 'b';
+        document.getElementById('mpCatBadge').textContent = `${mp.cat} (${mpIdx + 1}/${D.MINIMAL_PAIRS.length})`;
+        document.getElementById('mpTip').textContent = `👂 Hör-Tipp: ${mp.tip}`;
+        document.getElementById('mpQuizFeedback').textContent = '';
+        document.getElementById('mpGuessA').textContent = `A: ${mp.a.pa} (${mp.a.latin})`;
+        document.getElementById('mpGuessB').textContent = `B: ${mp.b.pa} (${mp.b.latin})`;
+
+        const wrap = document.getElementById('mpCompareCards');
+        wrap.innerHTML = '';
+        ['a', 'b'].forEach((side) => {
+          const item = mp[side];
+          const div = document.createElement('div');
+          div.className = 'card-soft';
+          div.innerHTML = `
+            <div class="between">
+              <span class="badge badge-blue">Wort ${side.toUpperCase()}</span>
+              <span class="badge badge-amber">${item.markers}</span>
+            </div>
+            <div class="gurmukhi mt-1" style="font-size:36px;color:var(--accent-2);font-weight:700">${item.pa}</div>
+            <div><strong>${item.latin}</strong> — ${item.de}</div>
+            <button class="btn btn-sm btn-primary mt-2">🔊 Vergleichen</button>
+          `;
+          div.querySelector('button').onclick = () => speakPunjabi(item.pa, { voice: pickMpVoice() });
+          wrap.appendChild(div);
+        });
+      }
+
+      window.nextMinimalPair = () => {
+        mpIdx = (mpIdx + 1) % D.MINIMAL_PAIRS.length;
+        renderMinimalPair();
+      };
+      window.playMpQuizTarget = () => {
+        const mp = D.MINIMAL_PAIRS[mpIdx];
+        speakPunjabi(mp[mpTargetSide].pa, { voice: pickMpVoice() });
+      };
+      window.guessMinimalPair = (guess) => {
+        const mp = D.MINIMAL_PAIRS[mpIdx];
+        mpTotal++;
+        const fb = document.getElementById('mpQuizFeedback');
+        if (guess === mpTargetSide) {
+          mpCorrect++;
+          fb.style.color = 'var(--green)';
+          fb.textContent = `✅ Volltreffer! Es war ${mp[mpTargetSide].pa} (${mp[mpTargetSide].latin} = ${mp[mpTargetSide].de}).`;
+          state.dailyPlan.listening = true;
+          saveState();
+          setTimeout(nextMinimalPair, 1100);
+        } else {
+          fb.style.color = 'var(--red)';
+          fb.textContent = `❌ Fast! Gesucht war ${mp[mpTargetSide].pa} (${mp[mpTargetSide].latin}). ${mp.tip}`;
+          recordMistake(`Minimalpaar: ${mp.a.latin} vs. ${mp.b.latin}`);
+        }
+        document.getElementById('mpScoreBadge').textContent = `Treffer: ${mpCorrect} / ${mpTotal}`;
+      };
+
+      // Mini-Dialogues
+      let activeDialogueIdx = 0;
+      let dialogueSubLevel = 1;
+
+      function renderDialogue() {
+        const sel = document.getElementById('dialogueSelector');
+        sel.innerHTML = '';
+        D.MINI_DIALOGUES.forEach((d, idx) => {
+          const b = document.createElement('button');
+          b.className = `btn btn-sm ${idx === activeDialogueIdx ? 'btn-primary' : ''}`;
+          b.textContent = d.title;
+          b.onclick = () => { activeDialogueIdx = idx; renderDialogue(); };
+          sel.appendChild(b);
+        });
+
+        [1, 2, 3].forEach((lv) => {
+          document.getElementById(`subLv${lv}`).classList.toggle('btn-primary', dialogueSubLevel === lv);
+        });
+
+        const dlg = D.MINI_DIALOGUES[activeDialogueIdx];
+        const wrap = document.getElementById('dialogueLines');
+        wrap.innerHTML = '';
+        dlg.lines.forEach((ln, idx) => {
+          const div = document.createElement('div');
+          div.className = `dialogue-line ${ln.speaker === 'A' ? 'speaker-a' : 'speaker-b'}`;
+          div.id = `dlg-line-${idx}`;
+          const textHtml =
+            dialogueSubLevel === 1
+              ? `<div class="gurmukhi" style="font-size:21px;font-weight:600">${ln.pa}</div><div style="font-size:14px">${ln.latin}</div><div class="muted">${ln.de}</div>`
+              : dialogueSubLevel === 2
+              ? `<div class="gurmukhi" style="font-size:22px;font-weight:600">${ln.pa}</div>`
+              : `<div class="muted">🎧 Nur Audio – höre genau hin (Stufe 3)</div>`;
+          div.innerHTML = `
+            <div class="between">
+              <div style="flex:1">
+                <span class="badge ${ln.speaker === 'A' ? 'badge-amber' : 'badge-blue'}" style="margin-bottom:6px">Sprecher ${ln.speaker}</span>
+                ${textHtml}
+              </div>
+              <button class="btn btn-sm btn-primary">🔊</button>
+            </div>
+          `;
+          div.querySelector('button').onclick = () => speakPunjabi(ln.pa, { voice: ln.speaker === 'A' ? 'Puck' : 'Aoede' });
+          wrap.appendChild(div);
+        });
+      }
+      window.setDialogueLevel = (lv) => { dialogueSubLevel = lv; renderDialogue(); };
+      window.playFullDialogue = async () => {
+        const dlg = D.MINI_DIALOGUES[activeDialogueIdx];
+        for (let i = 0; i < dlg.lines.length; i++) {
+          const el = document.getElementById(`dlg-line-${i}`);
+          if (el) el.classList.add('speaking');
+          await speakPunjabi(dlg.lines[i].pa, { voice: dlg.lines[i].speaker === 'A' ? 'Puck' : 'Aoede' });
+          if (el) el.classList.remove('speaking');
+        }
+      };
+
+      // Shadowing & Mic + KI Coach
+      let shadowIdx = 0;
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordedBase64 = null;
+      let recordedMime = 'audio/webm';
+
+      function renderShadowing() {
+        const s = D.SHADOWING_DRILLS[shadowIdx];
+        document.getElementById('shadowIndexBadge').textContent = `${shadowIdx + 1} / ${D.SHADOWING_DRILLS.length}`;
+        document.getElementById('shadowPa').textContent = s.pa;
+        document.getElementById('shadowLatin').textContent = s.latin;
+        document.getElementById('shadowDe').textContent = s.de;
+        document.getElementById('shadowFocus').textContent = s.focus;
+        const stepsWrap = document.getElementById('pimsleurSteps');
+        stepsWrap.style.display = 'none';
+        stepsWrap.innerHTML = '';
+        s.breakdown.forEach((step, idx) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-sm';
+          b.textContent = `${idx + 1}. ${step} 🔊`;
+          b.onclick = () => speakPunjabi(step.split(' (')[0], { speed: 0.75 });
+          stepsWrap.appendChild(b);
+        });
+        document.getElementById('pronunciationFeedback').style.display = 'none';
+      }
+      window.nextShadowing = () => { shadowIdx = (shadowIdx + 1) % D.SHADOWING_DRILLS.length; renderShadowing(); };
+      window.prevShadowing = () => { shadowIdx = (shadowIdx - 1 + D.SHADOWING_DRILLS.length) % D.SHADOWING_DRILLS.length; renderShadowing(); };
+      window.playShadowTarget = (speed) => speakPunjabi(D.SHADOWING_DRILLS[shadowIdx].pa, { speed });
+      window.togglePimsleurSteps = () => {
+        const el = document.getElementById('pimsleurSteps');
+        el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+      };
+
+      window.startRecording = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          recordedBase64 = null;
+          mediaRecorder = new MediaRecorder(stream);
+          recordedMime = mediaRecorder.mimeType || 'audio/webm';
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(audioChunks, { type: recordedMime });
+            const player = document.getElementById('recAudioPlayer');
+            player.src = URL.createObjectURL(blob);
+            player.style.display = 'block';
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const res = String(reader.result || '');
+              recordedBase64 = res.includes(',') ? res.split(',')[1] : null;
+              document.getElementById('recCheckBtn').disabled = !recordedBase64;
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          document.getElementById('recStartBtn').disabled = true;
+          document.getElementById('recStopBtn').disabled = false;
+          showToast('Aufnahme läuft... sprich den Satz laut nach!');
+        } catch (err) {
+          showToast('Mikrofon-Zugriff verweigert oder nicht verfügbar.');
+        }
+      };
+
+      window.stopRecording = () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+          document.getElementById('recStartBtn').disabled = false;
+          document.getElementById('recStopBtn').disabled = true;
+        }
+      };
+
+      window.evaluatePronunciationAi = async () => {
+        if (!recordedBase64) return;
+        const s = D.SHADOWING_DRILLS[shadowIdx];
+        const box = document.getElementById('pronunciationFeedback');
+        box.style.display = 'block';
+        box.innerHTML = '🤖 KI-Aussprache-Coach hört deine Aufnahme an...';
+        try {
+          const prompt = `Du bist ein freundlicher Punjabi-Aussprache-Coach für einen deutschen Anfänger. Der Ziel-Satz lautet:\n"${s.pa}" (${s.latin} = ${s.de}).\nHöre dir die angehängte Audio-Aufnahme an und gib in maximal 3 kurzen deutschen Sätzen konkretes, motivierendes Feedback zu Betonung, Tönen (Tiefton/Hochton) und behauchten Konsonanten.`;
+          const feedback = await callGeminiText(prompt, false, [{
+            inlineData: { mimeType: recordedMime.split(';')[0], data: recordedBase64 }
+          }]);
+          box.innerHTML = `<strong>🤖 KI-Aussprache-Feedback:</strong><div class="mt-1">${feedback.replace(/\n/g, '<br>')}</div>`;
+        } catch (err) {
+          box.innerHTML = `<span style="color:#fca5a5">KI-Audio-Bewertung konnte nicht ausgeführt werden (${err.message}). Tipp: Vergleiche deine Aufnahme oben direkt mit der 0,75x-KI-Stimme!</span>`;
+        }
+      };
+
+      // ============================================================
+      // 6. VERWECHSLUNGS-RADAR & JSON-BACKUP
+      // ============================================================
+      function recordMistake(label) {
+        state.mistakes[label] = (state.mistakes[label] || 0) + 1;
+        saveState();
+      }
+
+      function renderRadar() {
+        const list = document.getElementById('trackedMistakesList');
+        const entries = Object.entries(state.mistakes).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="card-soft muted">Noch keine Fehler erfasst! Mache ein Gurmukhi- oder Minimalpaar-Quiz, um dein persönliches Radar zu füllen.</div>';
+        } else {
+          list.innerHTML = entries.slice(0, 8).map(([k, v]) => `
+            <div class="plan-item">
+              <span><strong>${k}</strong></span>
+              <span class="badge badge-red">${v}× verwechselt</span>
+            </div>
+          `).join('');
+        }
+
+        const cgWrap = document.getElementById('confusableGroupsList');
+        cgWrap.innerHTML = '';
+        D.CONFUSABLE_GROUPS.forEach((g) => {
+          const div = document.createElement('div');
+          div.className = 'card-soft mt-1';
+          div.innerHTML = `
+            <div class="between">
+              <strong class="gurmukhi" style="font-size:18px;color:var(--accent-2)">${g.title}</strong>
+              <div class="row">
+                <button class="btn btn-sm">${g.chars[0]} 🔊</button>
+                <button class="btn btn-sm">${g.chars[1]} 🔊</button>
+              </div>
+            </div>
+            <div class="muted mt-1" style="font-size:12.5px">${g.tip}</div>
+          `;
+          div.querySelectorAll('button')[0].onclick = () => speakPunjabi(g.chars[0]);
+          div.querySelectorAll('button')[1].onclick = () => speakPunjabi(g.chars[1]);
+          cgWrap.appendChild(div);
+        });
+
+        document.getElementById('statsSummary').innerHTML = `
+          <div>• Lern-Streak: <strong>${state.streak.count} Tag(e)</strong></div>
+          <div>• Abgeschlossene Gurmukhi-Stufen: <strong>${state.completedStages.length} / 7</strong></div>
+          <div>• Gelernte Gurmukhi-Zeichen: <strong>${state.learnedChars.length}</strong></div>
+          <div>• Trainierte SRS-Satzkarten: <strong>${Object.keys(state.srs).length}</strong></div>
+          <div>• Eigene Song-Decoder-Karten: <strong>${state.customCards.length}</strong></div>
+        `;
+      }
+
+      window.exportBackupJson = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `punjabi-app-backup-${todayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup heruntergeladen!');
+      };
+
+      window.importBackupJson = (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
+              throw new Error('Ungültiges Backup-Format');
+            }
+            state = { ...state, ...parsed };
+            saveState();
+            renderGurmukhiStage();
+            renderSentenceFilters();
+            renderSentenceCard();
+            renderRadar();
+            showToast('Backup erfolgreich wiederhergestellt!');
+          } catch (err) {
+            showToast(`Import fehlgeschlagen: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      initAudioDb();
+      updateHeaderAndDashboard();
+      renderGurmukhiStage();
+      renderVokalLabor();
+      renderSentenceFilters();
+      renderSentenceCard();
+      renderMalwaiVocab();
+      renderCheatsheet();
+      renderMinimalPair();
+      renderDialogue();
+      renderShadowing();
+      renderRadar();
+    })();
+  </script>
 </body>
 </html>
